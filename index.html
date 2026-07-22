@@ -63,12 +63,13 @@
   }
   .claude-btn:active { opacity: 0.7; }
 
-  .tabs { display: flex; gap: 6px; max-width: 640px; margin: 0 auto; padding: 0 20px 14px; }
+  .tabs { display: flex; gap: 6px; max-width: 640px; margin: 0 auto; padding: 0 20px 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
   .tab {
-    flex: 1; text-align: center; padding: 9px 4px; border-radius: 8px;
+    flex: 0 0 auto; min-width: 78px; text-align: center; padding: 9px 10px; border-radius: 8px;
     font-size: 11.5px; font-weight: 700; cursor: pointer;
     border: 1px solid var(--line); color: var(--bone-dim);
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono', monospace; white-space: nowrap;
   }
   .tab.active { background: var(--ember); color: var(--carbon); border-color: var(--ember); }
 
@@ -254,6 +255,7 @@
   </div>
   <div class="tabs">
     <div class="tab active" data-tab="vocab">Vocabulario</div>
+    <div class="tab" data-tab="phrasal">Phrasal V.</div>
     <div class="tab" data-tab="speaking">Speaking</div>
     <div class="tab" data-tab="writing">Writing</div>
     <div class="tab" data-tab="listening">Listening</div>
@@ -280,6 +282,28 @@
     <div class="vocab-day-selector" id="daySelector"></div>
     <div id="reviewBannerSlot"></div>
     <div id="wordList"></div>
+  </div>
+</div>
+
+<div id="tab-phrasal" style="display:none">
+  <div class="hero">
+    <div class="hero-eyebrow">168 phrasal verbs · los de mayor uso real</div>
+    <h1 class="hero-title">Los phrasal verbs<br>que <em>sí</em> vas a escuchar</h1>
+    <p class="hero-sub">Seleccionados por frecuencia real de uso, no una lista genérica. Cada uno con guía de pronunciación, ejemplo, y opción de grabarte.</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="statTotalPhrasal">168</div><div class="stat-label">phrasal verbs</div></div>
+    <div class="stat-box"><div class="stat-num" id="statMasteredPhrasal">0</div><div class="stat-label">dominados</div></div>
+  </div>
+
+  <div class="feed">
+    <div class="search-row">
+      <input type="text" id="searchInputPhrasal" class="search-input" placeholder="🔎 Buscar un phrasal verb...">
+    </div>
+    <div class="vocab-day-selector" id="daySelectorPhrasal"></div>
+    <div id="reviewBannerSlotPhrasal"></div>
+    <div id="wordListPhrasal"></div>
   </div>
 </div>
 
@@ -325,11 +349,13 @@
 </div>
 
 <script src="chunks-data.js"></script>
+<script src="phrasal-verbs-data.js"></script>
 <script>
 // ============ VOCAB: banco de 150+ chunks por categoría (chunks-data.js) ============
 
 const STORAGE_KEY = 'pte-drill-progress-v2';
 const CAT_KEY = 'pte-drill-currentcat-v1';
+const CAT_KEY_PHRASAL = 'pte-drill-currentcat-phrasal-v1';
 
 const CATEGORY_LABELS = {
   academic: "Conectores académicos",
@@ -338,7 +364,12 @@ const CATEGORY_LABELS = {
   daily: "Vida diaria",
   phonetics_drill: "Sonidos difíciles (drill)",
   reading_vocab: "Vocabulario académico",
-  opinions: "Opiniones y respuestas"
+  opinions: "Opiniones y respuestas",
+  phrasal_daily: "Vida diaria",
+  phrasal_work: "Trabajo",
+  phrasal_social: "Social / relaciones",
+  phrasal_travel: "Viajes",
+  phrasal_common: "Muy comunes (con preposición)"
 };
 
 function loadProgress() {
@@ -352,52 +383,58 @@ function saveProgress() {
 }
 
 let currentCategory = localStorage.getItem(CAT_KEY) || 'academic';
+let currentCategoryPhrasal = localStorage.getItem(CAT_KEY_PHRASAL) || 'phrasal_daily';
 let searchTerm = '';
+let searchTermPhrasal = '';
 let progress = loadProgress(); // { "academic::in terms of": {written:true, spoken:false} }
 
 function wordKey(cat, en) { return cat + "::" + en; }
 
-function toggleChannel(cat, en, channel) {
+function toggleChannel(cat, en, channel, rerenderFn) {
   const key = wordKey(cat, en);
   if (!progress[key]) progress[key] = {written:false, spoken:false};
   progress[key][channel] = !progress[key][channel];
   saveProgress();
-  renderVocab();
+  rerenderFn();
 }
 
-function renderDaySelector() {
-  const sel = document.getElementById('daySelector');
+// ---- Config genérica reutilizable para renderizar cualquier banco de chunks ----
+function renderBank(config) {
+  const {
+    bank, allItems, currentCat, catKey, search,
+    selectorId, listId, bannerId, statTotalId, statMasteredId,
+    onCategoryChange, rerenderFn
+  } = config;
+
+  const sel = document.getElementById(selectorId);
   sel.innerHTML = '';
-  Object.keys(CHUNK_BANK).forEach(cat => {
+  Object.keys(bank).forEach(cat => {
     const btn = document.createElement('div');
-    btn.className = 'vocab-day-btn' + (cat === currentCategory ? ' active' : '');
+    btn.className = 'vocab-day-btn' + (cat === currentCat ? ' active' : '');
     btn.textContent = CATEGORY_LABELS[cat] || cat;
-    btn.onclick = () => { currentCategory = cat; localStorage.setItem(CAT_KEY, cat); renderVocab(); };
+    btn.onclick = () => { onCategoryChange(cat); rerenderFn(); };
     sel.appendChild(btn);
   });
-}
 
-function renderVocab() {
-  renderDaySelector();
-  const list = document.getElementById('wordList');
+  const list = document.getElementById(listId);
   list.innerHTML = '';
 
-  let words = CHUNK_BANK[currentCategory] || [];
-  if (searchTerm.trim()) {
-    const t = searchTerm.trim().toLowerCase();
-    words = ALL_CHUNKS.filter(w => w.en.toLowerCase().includes(t) || w.es.toLowerCase().includes(t));
+  let words = bank[currentCat] || [];
+  if (search.trim()) {
+    const t = search.trim().toLowerCase();
+    words = allItems.filter(w => w.en.toLowerCase().includes(t) || w.es.toLowerCase().includes(t));
   }
 
   let masteredHere = 0;
-  const bannerSlot = document.getElementById('reviewBannerSlot');
-  if (searchTerm.trim()) {
-    bannerSlot.innerHTML = `<div class="review-banner">🔎 Resultados de búsqueda para "<b>${searchTerm}</b>" — ${words.length} chunks encontrados en todo el banco.</div>`;
+  const bannerSlot = document.getElementById(bannerId);
+  if (search.trim()) {
+    bannerSlot.innerHTML = `<div class="review-banner">🔎 Resultados de búsqueda para "<b>${search}</b>" — ${words.length} encontrados.</div>`;
   } else {
     bannerSlot.innerHTML = `<div class="review-banner">💡 <b>Repetición espaciada:</b> revisa esta categoría en 1, 3, 7 y 14 días. Di cada chunk en voz alta de memoria antes de mirar la traducción.</div>`;
   }
 
   words.forEach(w => {
-    const cat = w.category || currentCategory;
+    const cat = w.category || currentCat;
     const key = wordKey(cat, w.en);
     const p = progress[key] || {written:false, spoken:false};
     if (p.written && p.spoken) masteredHere++;
@@ -421,7 +458,7 @@ function renderVocab() {
       ${pronBlock}
       <div class="word-example">${w.ex}</div>
       <div class="channel-row">
-        <button class="channel-btn ${p.written ? 'done' : ''}" data-cat="${cat}" data-en="${w.en}" data-ch="written">✍️ Escrito</button>
+        <button class="channel-btn ${p.written ? 'done' : ''}" data-cat="${cat}" data-en="${w.en}" data-ch="written" data-rerender="${config.rerenderName}">✍️ Escrito</button>
         <button class="channel-btn" data-listen="${w.en.replace(/'/g, "\\'")}">🔊 Escuchar</button>
         <button class="channel-btn ${p.spoken ? 'done' : ''}" data-toggle-rec="${cardId}">🗣️ Hablado</button>
       </div>
@@ -432,41 +469,59 @@ function renderVocab() {
           <div class="record-status" id="${cardId}-status">Toca ● para grabarte diciendo el chunk</div>
         </div>
         <div class="record-hint">Escucha primero con 🔊, luego grábate imitando el ritmo (shadowing). Cuando quedes conforme, marca abajo.</div>
-        <button class="channel-btn ${p.spoken ? 'done' : ''}" style="margin-top:10px; width:100%;" data-cat="${cat}" data-en="${w.en}" data-ch="spoken">${p.spoken ? '✓ Marcado como practicado' : 'Marcar como practicado'}</button>
+        <button class="channel-btn ${p.spoken ? 'done' : ''}" style="margin-top:10px; width:100%;" data-cat="${cat}" data-en="${w.en}" data-ch="spoken" data-rerender="${config.rerenderName}">${p.spoken ? '✓ Marcado como practicado' : 'Marcar como practicado'}</button>
       </div>
     `;
     list.appendChild(card);
   });
 
-  document.querySelectorAll('.channel-btn[data-ch]').forEach(btn => {
+  document.querySelectorAll(`#${listId} .channel-btn[data-ch]`).forEach(btn => {
     btn.addEventListener('click', () => {
-      toggleChannel(btn.dataset.cat, btn.dataset.en, btn.dataset.ch);
+      toggleChannel(btn.dataset.cat, btn.dataset.en, btn.dataset.ch, rerenderFn);
     });
   });
 
-  document.querySelectorAll('[data-listen]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      speakText(btn.dataset.listen);
-    });
+  document.querySelectorAll(`#${listId} [data-listen]`).forEach(btn => {
+    btn.addEventListener('click', () => speakText(btn.dataset.listen));
   });
 
-  document.querySelectorAll('[data-toggle-rec]').forEach(btn => {
+  document.querySelectorAll(`#${listId} [data-toggle-rec]`).forEach(btn => {
     btn.addEventListener('click', () => {
       const panel = document.getElementById(btn.dataset.toggleRec);
       panel.classList.toggle('open');
     });
   });
 
-  document.querySelectorAll('[data-rec-start]').forEach(btn => {
+  document.querySelectorAll(`#${listId} [data-rec-start]`).forEach(btn => {
     btn.addEventListener('click', () => toggleRecording(btn.dataset.recStart));
   });
 
-  document.querySelectorAll('[data-rec-play]').forEach(btn => {
+  document.querySelectorAll(`#${listId} [data-rec-play]`).forEach(btn => {
     btn.addEventListener('click', () => playRecording(btn.dataset.recPlay));
   });
 
-  document.getElementById('statMastered').textContent = masteredHere;
-  document.getElementById('totalWords').textContent = ALL_CHUNKS.length;
+  document.getElementById(statTotalId).textContent = allItems.length;
+  document.getElementById(statMasteredId).textContent = masteredHere;
+}
+
+function renderVocab() {
+  renderBank({
+    bank: CHUNK_BANK, allItems: ALL_CHUNKS, currentCat: currentCategory, search: searchTerm,
+    selectorId: 'daySelector', listId: 'wordList', bannerId: 'reviewBannerSlot',
+    statTotalId: 'totalWords', statMasteredId: 'statMastered',
+    onCategoryChange: (cat) => { currentCategory = cat; localStorage.setItem(CAT_KEY, cat); },
+    rerenderFn: renderVocab, rerenderName: 'vocab'
+  });
+}
+
+function renderPhrasal() {
+  renderBank({
+    bank: PHRASAL_VERBS_BANK, allItems: ALL_PHRASAL_VERBS, currentCat: currentCategoryPhrasal, search: searchTermPhrasal,
+    selectorId: 'daySelectorPhrasal', listId: 'wordListPhrasal', bannerId: 'reviewBannerSlotPhrasal',
+    statTotalId: 'statTotalPhrasal', statMasteredId: 'statMasteredPhrasal',
+    onCategoryChange: (cat) => { currentCategoryPhrasal = cat; localStorage.setItem(CAT_KEY_PHRASAL, cat); },
+    rerenderFn: renderPhrasal, rerenderName: 'phrasal'
+  });
 }
 
 // ============ SPEAKING TAB ============
@@ -697,7 +752,7 @@ document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
-    ['vocab','speaking','writing','listening','reading'].forEach(name => {
+    ['vocab','phrasal','speaking','writing','listening','reading'].forEach(name => {
       document.getElementById('tab-' + name).style.display = (name === tab.dataset.tab) ? 'block' : 'none';
     });
   });
@@ -773,7 +828,13 @@ document.getElementById('searchInput').addEventListener('input', (e) => {
   renderVocab();
 });
 
+document.getElementById('searchInputPhrasal').addEventListener('input', (e) => {
+  searchTermPhrasal = e.target.value;
+  renderPhrasal();
+});
+
 renderVocab();
+renderPhrasal();
 renderSpeaking();
 renderWriting();
 renderListening();
