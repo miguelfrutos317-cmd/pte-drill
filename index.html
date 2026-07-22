@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PTE Drill — Banco de práctica diaria</title>
+
+<!-- PWA / iOS home screen support -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#161513">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PTE Drill">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --carbon: #161513;
+    --carbon-2: #1e1c19;
+    --bone: #EDE6D6;
+    --bone-dim: #a39b8a;
+    --ember: #E8873A;
+    --ember-dim: #8a5527;
+    --sage: #7A9471;
+    --sky: #6B93A8;
+    --line: #3A362F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--carbon);
+    color: var(--bone);
+    font-family: 'Archivo', sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(22, 21, 19, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 20px;
+  }
+  .topbar-inner { max-width: 640px; margin: 0 auto; }
+  .brand-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+  .brand { font-family: 'Archivo Black', sans-serif; font-size: 15px; }
+  .brand span { color: var(--ember); }
+  .streak { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--bone-dim); }
+  .streak b { color: var(--ember); font-weight: 700; }
+
+  .tabs { display: flex; gap: 6px; max-width: 640px; margin: 0 auto; padding: 0 20px 14px; }
+  .tab {
+    flex: 1; text-align: center; padding: 9px 4px; border-radius: 8px;
+    font-size: 11.5px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--line); color: var(--bone-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .tab.active { background: var(--ember); color: var(--carbon); border-color: var(--ember); }
+
+  .hero { max-width: 640px; margin: 0 auto; padding: 36px 20px 28px; text-align: center; }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ember); margin-bottom: 16px;
+  }
+  .hero-title { font-family: 'Archivo Black', sans-serif; font-size: clamp(28px, 7vw, 42px); line-height: 1.08; margin-bottom: 14px; }
+  .hero-title em { font-style: normal; color: var(--ember); }
+  .hero-sub { color: var(--bone-dim); font-size: 14px; line-height: 1.6; max-width: 480px; margin: 0 auto; }
+
+  .stats-row {
+    display: flex; gap: 10px; max-width: 640px; margin: 0 auto; padding: 0 20px 20px;
+  }
+  .stat-box {
+    flex: 1; background: var(--carbon-2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 10px; text-align: center;
+  }
+  .stat-num { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; color: var(--ember); }
+  .stat-label { font-size: 10.5px; color: var(--bone-dim); margin-top: 2px; }
+
+  .feed { max-width: 640px; margin: 0 auto; padding: 0 16px 100px; }
+
+  .section-heading {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--sky); margin: 26px 4px 10px;
+  }
+
+  .qtype-card {
+    border: 1px solid var(--line); border-radius: 18px; background: var(--carbon-2);
+    margin-bottom: 14px; overflow: hidden;
+  }
+  .qtype-head {
+    padding: 16px 18px; display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .qtype-head-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .qtype-icon {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--carbon);
+    border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .qtype-title { font-weight: 700; font-size: 14.5px; }
+  .qtype-meta { font-size: 11px; color: var(--bone-dim); margin-top: 2px; }
+  .qtype-chevron { color: var(--bone-dim); font-size: 12px; transition: transform 0.3s ease; flex-shrink: 0; }
+  .qtype-card.open .qtype-chevron { transform: rotate(180deg); }
+
+  .qtype-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+  .qtype-card.open .qtype-body { max-height: 1400px; }
+  .qtype-body-inner { padding: 0 18px 20px; border-top: 1px solid var(--line); }
+
+  .skill-badges { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+  .skill-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 3px 8px;
+    border-radius: 6px; border: 1px solid var(--line); color: var(--bone-dim);
+  }
+
+  .info-block { font-size: 13.5px; line-height: 1.6; color: var(--bone); margin-top: 14px; }
+  .info-block b { color: var(--ember); }
+
+  .scoring-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .scoring-chip {
+    font-size: 11px; font-family: 'JetBrains Mono', monospace; padding: 4px 9px;
+    border-radius: 20px; background: var(--carbon); border: 1px solid var(--sage); color: var(--sage);
+  }
+
+  .tip-box {
+    margin-top: 14px; padding: 14px; border-radius: 10px; border: 1px dashed var(--line);
+  }
+  .tip-title { font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+  .tip-title::before { content: "▸ "; color: var(--ember); }
+  .tip-text { font-size: 13px; color: var(--bone-dim); line-height: 1.55; }
+
+  /* ---------- VOCAB TAB ---------- */
+  .vocab-day-selector {
+    display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .vocab-day-btn {
+    flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700;
+    padding: 8px 13px; border-radius: 8px; border: 1px solid var(--line); color: var(--bone-dim);
+    cursor: pointer; white-space: nowrap; position: relative;
+  }
+  .vocab-day-btn.active { background: var(--ember); color: var(--carbon); border-color: var(--ember); }
+  .vocab-day-btn.reviewing { border-color: var(--sky); color: var(--sky); }
+  .vocab-day-btn .dot {
+    position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--sage);
+  }
+
+  .word-card {
+    border: 1px solid var(--line); border-radius: 16px; background: var(--carbon-2);
+    padding: 18px; margin-bottom: 12px;
+  }
+  .word-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .word-en {
+    font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; color: var(--bone);
+  }
+  .word-tag {
+    font-size: 10px; font-family: 'JetBrains Mono', monospace; color: var(--ember);
+    border: 1px solid var(--ember-dim); border-radius: 6px; padding: 2px 7px;
+  }
+  .word-es { font-size: 13px; color: var(--bone-dim); font-style: italic; margin-bottom: 12px; }
+  .word-example {
+    font-size: 13px; color: var(--bone); background: var(--carbon); border-radius: 8px;
+    padding: 10px 12px; border-left: 2px solid var(--sky); margin-bottom: 12px; line-height: 1.5;
+  }
+
+  .channel-row { display: flex; gap: 8px; }
+  .channel-btn {
+    flex: 1; padding: 9px 6px; border-radius: 9px; border: 1px solid var(--line);
+    background: transparent; color: var(--bone-dim); font-size: 11px; font-family: 'Archivo', sans-serif;
+    font-weight: 600; cursor: pointer; text-align: center;
+  }
+  .channel-btn.done { background: var(--sage); border-color: var(--sage); color: var(--carbon); }
+
+  .review-banner {
+    background: rgba(107, 147, 168, 0.12); border: 1px solid var(--sky); border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 16px; font-size: 12.5px; color: var(--sky); line-height: 1.5;
+  }
+  .review-banner b { color: var(--bone); }
+
+  .foot {
+    text-align: center; padding: 30px 20px 50px; color: var(--bone-dim); font-size: 11.5px;
+    font-family: 'JetBrains Mono', monospace; border-top: 1px solid var(--line);
+    max-width: 640px; margin: 0 auto; line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-row">
+      <div class="brand">PTE <span>DRILL</span></div>
+      <div class="streak"><b id="totalWords">0</b> chunks activos</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-tab="vocab">Vocabulario</div>
+    <div class="tab" data-tab="speaking">Speaking</div>
+    <div class="tab" data-tab="writing">Writing</div>
+    <div class="tab" data-tab="listening">Listening</div>
+    <div class="tab" data-tab="reading">Reading</div>
+  </div>
+</div>
+
+<div id="tab-vocab">
+  <div class="hero">
+    <div class="hero-eyebrow">10 chunks nuevos por día · repetición espaciada</div>
+    <h1 class="hero-title">Aprende <em>10</em>, no olvides <em>ninguno</em></h1>
+    <p class="hero-sub">Cada chunk se repasa a los 1, 3, 7 y 14 días — el punto donde la ciencia dice que se consolida en memoria a largo plazo, no solo a corto plazo.</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="statNew">10</div><div class="stat-label">nuevos hoy</div></div>
+    <div class="stat-box"><div class="stat-num" id="statReview">0</div><div class="stat-label">para repasar</div></div>
+    <div class="stat-box"><div class="stat-num" id="statMastered">0</div><div class="stat-label">dominados</div></div>
+  </div>
+
+  <div class="feed">
+    <div class="vocab-day-selector" id="daySelector"></div>
+    <div id="reviewBannerSlot"></div>
+    <div id="wordList"></div>
+  </div>
+</div>
+
+<div id="tab-speaking" style="display:none">
+  <div class="hero">
+    <div class="hero-eyebrow">Speaking & Writing · Parte 1</div>
+    <h1 class="hero-title">7 tipos de pregunta,<br><em>un patrón cada uno</em></h1>
+    <p class="hero-sub">Todas se califican por contenido, fluidez oral y pronunciación. Domina el patrón y el contenido se vuelve automático.</p>
+  </div>
+  <div class="feed" id="speakingFeed"></div>
+</div>
+
+<div id="tab-writing" style="display:none">
+  <div class="hero">
+    <div class="hero-eyebrow">Speaking & Writing · Parte escrita</div>
+    <h1 class="hero-title">Estructura fija,<br><em>contenido variable</em></h1>
+    <p class="hero-sub">El algoritmo de PTE premia estructura reconocible. Aprende el molde una vez, reutilízalo siempre.</p>
+  </div>
+  <div class="feed" id="writingFeed"></div>
+</div>
+
+<div id="tab-listening" style="display:none">
+  <div class="hero">
+    <div class="hero-eyebrow">Listening · 8 tipos de pregunta</div>
+    <h1 class="hero-title">Una sola escucha,<br><em>cero repeticiones</em></h1>
+    <p class="hero-sub">El audio suena una vez. Connected speech (enlaces, elisiones) es lo que más te va a jugar en contra si no lo entrenaste.</p>
+  </div>
+  <div class="feed" id="listeningFeed"></div>
+</div>
+
+<div id="tab-reading" style="display:none">
+  <div class="hero">
+    <div class="hero-eyebrow">Reading</div>
+    <h1 class="hero-title">Vocabulario académico<br><em>bajo presión de tiempo</em></h1>
+    <p class="hero-sub">Aquí es donde más rinden los chunks de vocabulario — reconocerlos rápido te ahorra el tiempo que otros pierden analizando gramática.</p>
+  </div>
+  <div class="feed" id="readingFeed"></div>
+</div>
+
+<div class="foot">
+  PTE DRILL — formato de examen actualizado a 2026 (incluye Summarize Group Discussion y Respond to a Situation)<br>
+  Vocabulario: repetición espaciada (Ebbinghaus / Cepeda) · 8-10 palabras nuevas/día
+</div>
+
+<script>
+// ============ VOCAB DATA: 10 chunks/day x 5 days, tagged by PTE-relevant context ============
+const VOCAB_DAYS = {
+  1: [
+    {en:"in terms of", es:"en términos de", ex:"In terms of cost, this option is cheaper.", tag:"Writing"},
+    {en:"as a result of", es:"como resultado de", ex:"As a result of the delay, the meeting was rescheduled.", tag:"Writing"},
+    {en:"to a great extent", es:"en gran medida", ex:"The outcome depends, to a great extent, on preparation.", tag:"Speaking"},
+    {en:"on the other hand", es:"por otro lado", ex:"On the other hand, the second approach is riskier.", tag:"Writing"},
+    {en:"it is worth noting", es:"vale la pena notar", ex:"It is worth noting that prices have risen sharply.", tag:"Writing"},
+    {en:"in the long run", es:"a largo plazo", ex:"In the long run, this strategy saves money.", tag:"Speaking"},
+    {en:"a wide range of", es:"una amplia gama de", ex:"The report covers a wide range of topics.", tag:"Reading"},
+    {en:"take into account", es:"tomar en cuenta", ex:"You need to take into account the weather conditions.", tag:"Speaking"},
+    {en:"give rise to", es:"dar lugar a", ex:"The policy gave rise to widespread criticism.", tag:"Reading"},
+    {en:"in light of", es:"a la luz de / dado que", ex:"In light of recent events, the plan was cancelled.", tag:"Writing"}
+  ],
+  2: [
+    {en:"strike a balance", es:"encontrar un equilibrio", ex:"We need to strike a balance between work and rest.", tag:"Speaking"},
+    {en:"account for", es:"explicar / representar (una proporción)", ex:"This factor accounts for 40% of the total cost.", tag:"Reading"},
+    {en:"prone to", es:"propenso a", ex:"The region is prone to flooding in winter.", tag:"Reading"},
+    {en:"in contrast to", es:"en contraste con", ex:"In contrast to last year, sales have improved.", tag:"Writing"},
+    {en:"with regard to", es:"con respecto a", ex:"With regard to the budget, no changes were made.", tag:"Writing"},
+    {en:"far-reaching", es:"de gran alcance", ex:"The decision had far-reaching consequences.", tag:"Reading"},
+    {en:"come to terms with", es:"aceptar / hacerse a la idea de", ex:"She had to come to terms with the changes.", tag:"Speaking"},
+    {en:"shed light on", es:"arrojar luz sobre", ex:"The study sheds light on climate patterns.", tag:"Reading"},
+    {en:"a case in point", es:"un ejemplo claro de esto", ex:"A case in point is the recent policy change.", tag:"Writing"},
+    {en:"bear in mind", es:"tener en cuenta / recordar", ex:"Bear in mind that the office closes early.", tag:"Speaking"}
+  ],
+  3: [
+    {en:"first and foremost", es:"antes que nada / primero que todo", ex:"First and foremost, safety must be the priority.", tag:"Speaking"},
+    {en:"in the face of", es:"frente a / ante", ex:"In the face of adversity, they kept working.", tag:"Reading"},
+    {en:"go hand in hand with", es:"ir de la mano con", ex:"Growth goes hand in hand with investment.", tag:"Writing"},
+    {en:"at the heart of", es:"en el centro de / lo esencial de", ex:"Trust is at the heart of good leadership.", tag:"Speaking"},
+    {en:"pave the way for", es:"abrir el camino para", ex:"This discovery paved the way for new research.", tag:"Reading"},
+    {en:"a growing body of evidence", es:"un cuerpo creciente de evidencia", ex:"A growing body of evidence supports this theory.", tag:"Reading"},
+    {en:"draw a distinction between", es:"establecer una diferencia entre", ex:"We must draw a distinction between the two cases.", tag:"Writing"},
+    {en:"by and large", es:"en general / mayormente", ex:"By and large, the plan was successful.", tag:"Speaking"},
+    {en:"call into question", es:"poner en duda", ex:"The results call into question the original method.", tag:"Reading"},
+    {en:"a turning point", es:"un punto de inflexión", ex:"That meeting was a turning point for the company.", tag:"Speaking"}
+  ],
+  4: [
+    {en:"under way", es:"en marcha / en curso", ex:"Construction work is already under way.", tag:"Reading"},
+    {en:"a rule of thumb", es:"una regla general / práctica", ex:"As a rule of thumb, arrive 10 minutes early.", tag:"Speaking"},
+    {en:"in conjunction with", es:"junto con", ex:"The workshop runs in conjunction with the main course.", tag:"Writing"},
+    {en:"far from", es:"lejos de (ser)", ex:"The results are far from conclusive.", tag:"Reading"},
+    {en:"stem from", es:"originarse de / provenir de", ex:"The problem stems from a lack of funding.", tag:"Writing"},
+    {en:"on the whole", es:"en general", ex:"On the whole, the feedback was positive.", tag:"Speaking"},
+    {en:"a driving force", es:"una fuerza motora / impulsora", ex:"Innovation is a driving force behind growth.", tag:"Writing"},
+    {en:"put into perspective", es:"poner en perspectiva", ex:"Let's put these numbers into perspective.", tag:"Speaking"},
+    {en:"a double-edged sword", es:"un arma de doble filo", ex:"Social media is a double-edged sword.", tag:"Speaking"},
+    {en:"underpin", es:"sustentar / respaldar", ex:"These figures underpin the report's conclusions.", tag:"Reading"}
+  ],
+  5: [
+    {en:"conducive to", es:"propicio para / favorable a", ex:"A quiet room is conducive to studying.", tag:"Writing"},
+    {en:"in tandem with", es:"junto con / en paralelo con", ex:"Prices rose in tandem with demand.", tag:"Writing"},
+    {en:"a case of trial and error", es:"cuestión de ensayo y error", ex:"Finding the right method was trial and error.", tag:"Speaking"},
+    {en:"tip the balance", es:"inclinar la balanza", ex:"That last argument tipped the balance in his favor.", tag:"Speaking"},
+    {en:"warrant further investigation", es:"ameritar más investigación", ex:"These findings warrant further investigation.", tag:"Reading"},
+    {en:"at odds with", es:"en desacuerdo con / contradice", ex:"His statement is at odds with the evidence.", tag:"Reading"},
+    {en:"a far cry from", es:"muy distinto de / lejos de ser", ex:"The results were a far cry from expectations.", tag:"Speaking"},
+    {en:"come into play", es:"entrar en juego", ex:"Several factors come into play in this decision.", tag:"Writing"},
+    {en:"a stepping stone", es:"un trampolín / paso intermedio", ex:"This job is a stepping stone to bigger things.", tag:"Speaking"},
+    {en:"gain momentum", es:"tomar impulso / ganar fuerza", ex:"The campaign is gaining momentum nationwide.", tag:"Reading"}
+  ]
+};
+
+const STORAGE_KEY = 'pte-drill-progress-v1';
+const DAY_KEY = 'pte-drill-currentday-v1';
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+}
+
+let currentDay = parseInt(localStorage.getItem(DAY_KEY)) || 1;
+let progress = loadProgress(); // { "1::in terms of": {written:true, audio:false, spoken:false} }
+
+function wordKey(day, en) { return day + "::" + en; }
+
+function toggleChannel(day, en, channel) {
+  const key = wordKey(day, en);
+  if (!progress[key]) progress[key] = {written:false, audio:false, spoken:false};
+  progress[key][channel] = !progress[key][channel];
+  saveProgress();
+  renderVocab();
+}
+
+function isMastered(day, en) {
+  const key = wordKey(day, en);
+  const p = progress[key];
+  return p && p.written && p.audio && p.spoken;
+}
+
+function renderDaySelector() {
+  const sel = document.getElementById('daySelector');
+  sel.innerHTML = '';
+  Object.keys(VOCAB_DAYS).forEach(d => {
+    d = parseInt(d);
+    const btn = document.createElement('div');
+    btn.className = 'vocab-day-btn' + (d === currentDay ? ' active' : '');
+    btn.textContent = 'Día ' + d;
+    btn.onclick = () => { currentDay = d; localStorage.setItem(DAY_KEY, d); renderVocab(); };
+    sel.appendChild(btn);
+  });
+}
+
+function renderVocab() {
+  renderDaySelector();
+  const list = document.getElementById('wordList');
+  list.innerHTML = '';
+
+  const words = VOCAB_DAYS[currentDay];
+  let masteredHere = 0;
+
+  const bannerSlot = document.getElementById('reviewBannerSlot');
+  bannerSlot.innerHTML = `<div class="review-banner">💡 <b>Repetición espaciada:</b> vuelve a estos chunks del Día ${currentDay} en 1, 3, 7 y 14 días. No necesitas releer todo — solo di cada chunk en voz alta de memoria y marca si te acordaste.</div>`;
+
+  words.forEach(w => {
+    const key = wordKey(currentDay, w.en);
+    const p = progress[key] || {written:false, audio:false, spoken:false};
+    if (p.written && p.audio && p.spoken) masteredHere++;
+
+    const card = document.createElement('div');
+    card.className = 'word-card';
+    card.innerHTML = `
+      <div class="word-head">
+        <div class="word-en">${w.en}</div>
+        <div class="word-tag">${w.tag}</div>
+      </div>
+      <div class="word-es">${w.es}</div>
+      <div class="word-example">${w.ex}</div>
+      <div class="channel-row">
+        <button class="channel-btn ${p.written ? 'done' : ''}" data-day="${currentDay}" data-en="${w.en}" data-ch="written">✍️ Escrito</button>
+        <button class="channel-btn ${p.audio ? 'done' : ''}" data-day="${currentDay}" data-en="${w.en}" data-ch="audio">🎧 Auditivo</button>
+        <button class="channel-btn ${p.spoken ? 'done' : ''}" data-day="${currentDay}" data-en="${w.en}" data-ch="spoken">🗣️ Hablado</button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+
+  document.querySelectorAll('.channel-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      toggleChannel(btn.dataset.day, btn.dataset.en, btn.dataset.ch);
+    });
+  });
+
+  document.getElementById('statMastered').textContent = masteredHere;
+  document.getElementById('totalWords').textContent = Object.keys(VOCAB_DAYS).length * 10;
+}
+
+// ============ SPEAKING TAB ============
+const SPEAKING_TYPES = [
+  {
+    icon:"📖", title:"Read Aloud", meta:"6-7 preguntas · leer texto en pantalla",
+    skills:["Reading","Speaking"],
+    scoring:["Contenido","Fluidez oral","Pronunciación"],
+    info:`Lees en voz alta un texto de hasta 60 palabras que aparece en pantalla. <b>No puedes cambiar, omitir ni agregar palabras</b> — si te corriges a mitad de camino, cuenta como palabra agregada.`,
+    tip:"Marca mentalmente los grupos de palabras (chunks) antes de empezar a hablar: divide la frase en fragmentos de significado, no leas palabra por palabra."
+  },
+  {
+    icon:"🔁", title:"Repeat Sentence", meta:"10-12 preguntas · repetir exactamente",
+    skills:["Listening","Speaking"],
+    scoring:["Contenido","Fluidez oral","Pronunciación"],
+    info:`Escuchas una frase una sola vez y debes repetirla <b>exactamente</b> como la oíste. Solo tienes una oportunidad de audio y una de grabación.`,
+    tip:"Entiende el significado, no memorices sonidos sueltos — es más fácil recordar una idea completa que una secuencia de sonidos sin sentido. Si no entendiste una palabra, di lo que creas que escuchaste; no te quedes en silencio."
+  },
+  {
+    icon:"🖼️", title:"Describe Image", meta:"3-4 preguntas · 40 seg de respuesta",
+    skills:["Speaking"],
+    scoring:["Contenido","Fluidez oral","Pronunciación"],
+    info:`Ves una imagen (gráfico, mapa, tabla o foto) y debes describirla. La estructura de 3 partes es la más efectiva: <b>1) overview</b> ("This image shows..."), <b>2) 2-3 detalles clave</b>, <b>3) conclusión breve</b>.`,
+    tip:"Ten 2-3 frases plantilla memorizadas para el overview y la conclusión, así solo improvisas los datos específicos de cada imagen."
+  },
+  {
+    icon:"🎓", title:"Re-tell Lecture", meta:"1-2 preguntas · 40 seg de respuesta",
+    skills:["Listening","Speaking"],
+    scoring:["Contenido","Fluidez oral","Pronunciación"],
+    info:`Escuchas una conferencia académica de hasta 90 segundos y luego, con 10 segundos de preparación, debes resumirla <b>con tus propias palabras</b> — no repitiendo frases textuales.`,
+    tip:"Toma notas de 3-4 palabras clave mientras escuchas (no frases completas) — luego arma tu respuesta con esas palabras como esqueleto."
+  },
+  {
+    icon:"❓", title:"Answer Short Question", meta:"5-6 preguntas · respuesta breve",
+    skills:["Listening","Speaking"],
+    scoring:["Contenido"],
+    info:`Escuchas una pregunta de cultura general y respondes con <b>una sola palabra o frase corta</b>. Ejemplo: "What do we call a doctor who treats teeth?" → "A dentist."`,
+    tip:"No expliques ni des una oración completa — el sistema busca la palabra clave exacta. Responde rápido y directo."
+  },
+  {
+    icon:"👥", title:"Summarize Group Discussion", meta:"NUEVO 2026 · 2 min de respuesta",
+    skills:["Listening","Speaking"],
+    scoring:["Contenido","Fluidez oral","Pronunciación"],
+    info:`Escuchas una conversación entre 3 personas con puntos de vista distintos, y tienes 2 minutos para resumir verbalmente <b>las diferentes posturas</b> de cada participante.`,
+    tip:"Anota el nombre o rol de cada hablante y una palabra clave de su postura mientras escuchas — necesitarás distinguir 3 voces distintas en tu resumen."
+  },
+  {
+    icon:"💬", title:"Respond to a Situation", meta:"NUEVO 2026 · respuesta natural",
+    skills:["Speaking"],
+    scoring:["Contenido","Fluidez oral","Pronunciación"],
+    info:`Escuchas un escenario cotidiano (hablar con un profesor, un arrendador, un compañero) y debes dar una <b>respuesta hablada natural</b>, como si estuvieras realmente en esa situación.`,
+    tip:"Practica frases de cortesía y negociación en inglés (\"Would it be possible to...\", \"I was wondering if...\") — son justo los chunks que necesitas aquí."
+  }
+];
+
+function renderSpeaking() {
+  const feed = document.getElementById('speakingFeed');
+  feed.innerHTML = '';
+  SPEAKING_TYPES.forEach((t, i) => feed.appendChild(buildQtypeCard(t, 'sp'+i)));
+  attachQtypeListeners();
+}
+
+// ============ WRITING TAB ============
+const WRITING_TYPES = [
+  {
+    icon:"📝", title:"Summarize Written Text", meta:"1-2 preguntas · 1 sola oración (5-75 palabras)",
+    skills:["Reading","Writing"],
+    scoring:["Contenido","Gramática","Forma"],
+    info:`Lees un texto de hasta 300 palabras y tienes 10 minutos para resumirlo en <b>una sola oración</b> de no más de 75 palabras. Si escribes dos oraciones, obtienes 0 en "forma".`,
+    tip:"Usa una estructura fija: identifica la idea principal + 1-2 conectores subordinados (\"which\", \"although\", \"because\") para meter todo en una sola oración larga pero gramaticalmente correcta."
+  },
+  {
+    icon:"✍️", title:"Write Essay", meta:"1-2 preguntas · 200-300 palabras, 20 min",
+    skills:["Writing"],
+    scoring:["Contenido","Desarrollo","Gramática","Vocabulario"],
+    info:`Escribes un ensayo argumentativo sobre un tema dado. Desde 2026, esta tarea es revisada también por <b>expertos humanos</b>, con foco en desarrollo, estructura, coherencia y uso del lenguaje — no solo por IA.`,
+    tip:"Estructura clásica de 4 párrafos: introducción con tu postura clara, 2 párrafos de argumentos con ejemplos, conclusión que reafirma tu postura. No te salgas de esa estructura."
+  }
+];
+
+function renderWriting() {
+  const feed = document.getElementById('writingFeed');
+  feed.innerHTML = '';
+  WRITING_TYPES.forEach((t, i) => feed.appendChild(buildQtypeCard(t, 'wr'+i)));
+  attachQtypeListeners();
+}
+
+// ============ LISTENING TAB ============
+const LISTENING_TYPES = [
+  {
+    icon:"✅", title:"Summarize Spoken Text", meta:"escribir resumen de audio",
+    skills:["Listening","Writing"],
+    scoring:["Contenido","Gramática","Forma"],
+    info:`Escuchas un audio académico y escribes un resumen de 50-70 palabras cubriendo los puntos principales.`,
+    tip:"Toma notas de palabras clave (no frases) durante el audio — tendrás tiempo después para escribir con tus propias palabras."
+  },
+  {
+    icon:"☑️", title:"Multiple Choice (Listening)", meta:"1 o varias respuestas correctas",
+    skills:["Listening"],
+    scoring:["Contenido"],
+    info:`Escuchas un audio y seleccionas la opción o las opciones correctas entre varias alternativas.`,
+    tip:"Lee las opciones ANTES de que empiece el audio si el sistema te lo permite — así sabes qué escuchar específicamente."
+  },
+  {
+    icon:"🔲", title:"Fill in the Blanks (Listening)", meta:"completar mientras escuchas",
+    skills:["Listening","Writing"],
+    scoring:["Contenido"],
+    info:`Escuchas un audio con una transcripción en pantalla que tiene espacios en blanco — debes escribir la palabra exacta que escuchaste en cada espacio.`,
+    tip:"Esto es exactamente donde connected speech te complica: la palabra que 'crees' oír puede sonar distinta de cómo se escribe. Practica dictado activo."
+  },
+  {
+    icon:"🎯", title:"Highlight Correct Summary", meta:"elegir el resumen correcto",
+    skills:["Listening","Reading"],
+    scoring:["Contenido"],
+    info:`Escuchas un audio y eliges, entre varios párrafos escritos, cuál resume correctamente lo que escuchaste.`,
+    tip:"Los distractores suelen tener datos verdaderos pero en el orden o énfasis equivocado — no te fíes solo de si 'suena parecido'."
+  },
+  {
+    icon:"🔤", title:"Select Missing Word", meta:"predecir la última palabra",
+    skills:["Listening"],
+    scoring:["Contenido"],
+    info:`El audio se corta justo antes de la última palabra o frase, y debes elegir cuál completa el sentido.`,
+    tip:"Escucha la estructura gramatical de la frase completa — a veces el sentido lógico te da la respuesta sin necesitar el vocabulario exacto."
+  },
+  {
+    icon:"⚠️", title:"Highlight Incorrect Words", meta:"detectar diferencias con la transcripción",
+    skills:["Listening","Reading"],
+    scoring:["Contenido (crédito parcial)"],
+    info:`Lees una transcripción mientras escuchas el audio, y debes hacer clic en las palabras que <b>no coinciden</b> con lo que realmente se dijo.`,
+    tip:"Esto es puro connected speech: sustituciones sutiles de una palabra por otra que suena parecida. Entrena tu oído con shadowing antes de esta tarea."
+  },
+  {
+    icon:"⌨️", title:"Write from Dictation", meta:"escribir la oración exacta",
+    skills:["Listening","Writing"],
+    scoring:["Contenido (partial credit)"],
+    info:`Escuchas una oración corta una sola vez y debes escribirla exactamente en el cuadro de texto, revisando bien la ortografía.`,
+    tip:"Es de las tareas con más peso en el puntaje total. Practica dictados cortos a diario — es 100% entrenable con repetición."
+  },
+  {
+    icon:"📶", title:"Highlight Correct Summary (Audio)", meta:"variante integrada",
+    skills:["Listening","Reading"],
+    scoring:["Contenido"],
+    info:`Variante que combina comprensión auditiva con lectura crítica de resúmenes — mismos principios que Highlight Correct Summary.`,
+    tip:"Aplica la misma estrategia: descarta primero los resúmenes que contradicen datos específicos que sí recuerdas del audio."
+  }
+];
+
+function renderListening() {
+  const feed = document.getElementById('listeningFeed');
+  feed.innerHTML = '';
+  LISTENING_TYPES.forEach((t, i) => feed.appendChild(buildQtypeCard(t, 'li'+i)));
+  attachQtypeListeners();
+}
+
+// ============ READING TAB ============
+const READING_TYPES = [
+  {
+    icon:"🔀", title:"Re-order Paragraphs", meta:"ordenar párrafos desordenados",
+    skills:["Reading"],
+    scoring:["Contenido (partial credit)"],
+    info:`Recibes varios párrafos desordenados y debes arrastrarlos al orden lógico correcto.`,
+    tip:"Busca el párrafo que introduce el tema de forma general (suele ir primero) y conectores como \"however\", \"this\", \"therefore\" que enlazan un párrafo con el anterior."
+  },
+  {
+    icon:"🔲", title:"Reading Fill in the Blanks", meta:"arrastrar palabras al espacio correcto",
+    skills:["Reading","Vocabulario"],
+    scoring:["Contenido"],
+    info:`Un texto tiene espacios en blanco y debes arrastrar la palabra correcta (de una lista) a cada espacio, según contexto y colocación (collocation).`,
+    tip:"Aquí es donde más rinden los chunks que memorizas — muchas respuestas dependen de qué palabra 'suena natural' junto a la otra, no de reglas gramaticales."
+  },
+  {
+    icon:"☑️", title:"Multiple Choice (Reading)", meta:"única o múltiple respuesta",
+    skills:["Reading"],
+    scoring:["Contenido"],
+    info:`Lees un texto académico y respondes preguntas de selección múltiple, con una o varias respuestas correctas.`,
+    tip:"Cuidado con opciones que repiten palabras exactas del texto pero cambian el sentido — el distractor más común en PTE."
+  }
+];
+
+function renderReading() {
+  const feed = document.getElementById('readingFeed');
+  feed.innerHTML = '';
+  READING_TYPES.forEach((t, i) => feed.appendChild(buildQtypeCard(t, 're'+i)));
+  attachQtypeListeners();
+}
+
+function buildQtypeCard(t, id) {
+  const card = document.createElement('div');
+  card.className = 'qtype-card';
+  card.id = 'qc-' + id;
+  card.innerHTML = `
+    <div class="qtype-head" data-id="${id}">
+      <div class="qtype-head-left">
+        <div class="qtype-icon">${t.icon}</div>
+        <div>
+          <div class="qtype-title">${t.title}</div>
+          <div class="qtype-meta">${t.meta}</div>
+        </div>
+      </div>
+      <div class="qtype-chevron">▾</div>
+    </div>
+    <div class="qtype-body">
+      <div class="qtype-body-inner">
+        <div class="skill-badges">${t.skills.map(s => `<span class="skill-badge">${s}</span>`).join('')}</div>
+        <div class="info-block">${t.info}</div>
+        <div class="scoring-row">${t.scoring.map(s => `<span class="scoring-chip">Se califica: ${s}</span>`).join('')}</div>
+        <div class="tip-box">
+          <div class="tip-title">Estrategia</div>
+          <div class="tip-text">${t.tip}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+function attachQtypeListeners() {
+  document.querySelectorAll('.qtype-head').forEach(el => {
+    el.addEventListener('click', () => {
+      const card = document.getElementById('qc-' + el.dataset.id);
+      card.classList.toggle('open');
+    });
+  });
+}
+
+// ============ TABS ============
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    ['vocab','speaking','writing','listening','reading'].forEach(name => {
+      document.getElementById('tab-' + name).style.display = (name === tab.dataset.tab) ? 'block' : 'none';
+    });
+  });
+});
+
+renderVocab();
+renderSpeaking();
+renderWriting();
+renderListening();
+renderReading();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>
