@@ -45,7 +45,7 @@
     background: rgba(22, 21, 19, 0.94);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
-    padding: 14px 20px;
+    padding: calc(14px + env(safe-area-inset-top)) 20px 14px;
   }
   .topbar-inner { max-width: 640px; margin: 0 auto; }
   .brand-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
@@ -143,6 +143,15 @@
   .tip-title { font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
   .tip-title::before { content: "▸ "; color: var(--ember); }
   .tip-text { font-size: 13px; color: var(--bone-dim); line-height: 1.55; }
+
+  .practice-claude-btn {
+    margin-top: 16px; width: 100%; padding: 12px; border-radius: 10px;
+    border: 1px solid var(--ember-dim); background: var(--carbon);
+    color: var(--ember); font-family: 'Archivo', sans-serif; font-weight: 700;
+    font-size: 13px; cursor: pointer;
+  }
+  .practice-claude-btn:active { opacity: 0.7; }
+  .practice-hint { margin-top: 6px; font-size: 11px; color: var(--bone-dim); text-align: center; line-height: 1.4; }
 
   /* ---------- VOCAB TAB ---------- */
   .vocab-day-selector {
@@ -580,8 +589,7 @@ const SPEAKING_TYPES = [
 function renderSpeaking() {
   const feed = document.getElementById('speakingFeed');
   feed.innerHTML = '';
-  SPEAKING_TYPES.forEach((t, i) => feed.appendChild(buildQtypeCard(t, 'sp'+i)));
-  attachQtypeListeners();
+  attachQtypeListeners('speakingFeed');
 }
 
 // ============ WRITING TAB ============
@@ -591,14 +599,16 @@ const WRITING_TYPES = [
     skills:["Reading","Writing"],
     scoring:["Contenido","Gramática","Forma"],
     info:`Lees un texto de hasta 300 palabras y tienes 10 minutos para resumirlo en <b>una sola oración</b> de no más de 75 palabras. Si escribes dos oraciones, obtienes 0 en "forma".`,
-    tip:"Usa una estructura fija: identifica la idea principal + 1-2 conectores subordinados (\"which\", \"although\", \"because\") para meter todo en una sola oración larga pero gramaticalmente correcta."
+    tip:"Usa una estructura fija: identifica la idea principal + 1-2 conectores subordinados (\"which\", \"although\", \"because\") para meter todo en una sola oración larga pero gramaticalmente correcta.",
+    practicePrompt: "Dame un texto académico de práctica de hasta 300 palabras (tema aleatorio, estilo PTE Academic) para que yo lo resuma en UNA sola oración de máximo 75 palabras, como en Summarize Written Text de PTE. Después de que te dé mi resumen, califícalo como lo haría un evaluador de PTE (contenido, gramática, forma) y dame feedback específico."
   },
   {
     icon:"✍️", title:"Write Essay", meta:"1-2 preguntas · 200-300 palabras, 20 min",
     skills:["Writing"],
     scoring:["Contenido","Desarrollo","Gramática","Vocabulario"],
     info:`Escribes un ensayo argumentativo sobre un tema dado. Desde 2026, esta tarea es revisada también por <b>expertos humanos</b>, con foco en desarrollo, estructura, coherencia y uso del lenguaje — no solo por IA.`,
-    tip:"Estructura clásica de 4 párrafos: introducción con tu postura clara, 2 párrafos de argumentos con ejemplos, conclusión que reafirma tu postura. No te salgas de esa estructura."
+    tip:"Estructura clásica de 4 párrafos: introducción con tu postura clara, 2 párrafos de argumentos con ejemplos, conclusión que reafirma tu postura. No te salgas de esa estructura.",
+    practicePrompt: "Dame un tema de ensayo argumentativo estilo PTE Academic Write Essay (200-300 palabras, 20 minutos). Cuando te entregue mi ensayo, califícalo como lo haría un evaluador de PTE (contenido, desarrollo, gramática, vocabulario, estructura) con una nota aproximada y feedback específico de qué mejorar."
   }
 ];
 
@@ -606,7 +616,7 @@ function renderWriting() {
   const feed = document.getElementById('writingFeed');
   feed.innerHTML = '';
   WRITING_TYPES.forEach((t, i) => feed.appendChild(buildQtypeCard(t, 'wr'+i)));
-  attachQtypeListeners();
+  attachQtypeListeners('writingFeed');
 }
 
 // ============ LISTENING TAB ============
@@ -673,7 +683,7 @@ function renderListening() {
   const feed = document.getElementById('listeningFeed');
   feed.innerHTML = '';
   LISTENING_TYPES.forEach((t, i) => feed.appendChild(buildQtypeCard(t, 'li'+i)));
-  attachQtypeListeners();
+  attachQtypeListeners('listeningFeed');
 }
 
 // ============ READING TAB ============
@@ -705,13 +715,19 @@ function renderReading() {
   const feed = document.getElementById('readingFeed');
   feed.innerHTML = '';
   READING_TYPES.forEach((t, i) => feed.appendChild(buildQtypeCard(t, 're'+i)));
-  attachQtypeListeners();
+  attachQtypeListeners('readingFeed');
 }
 
 function buildQtypeCard(t, id) {
   const card = document.createElement('div');
   card.className = 'qtype-card';
   card.id = 'qc-' + id;
+
+  const practiceBtn = t.practicePrompt ? `
+    <button class="practice-claude-btn" data-prompt-id="${id}">💬 Practicar esto con Claude</button>
+    <div class="practice-hint">Se copia un mensaje listo a tu portapapeles y se abre Claude — pégalo ahí para empezar.</div>
+  ` : '';
+
   card.innerHTML = `
     <div class="qtype-head" data-id="${id}">
       <div class="qtype-head-left">
@@ -732,14 +748,37 @@ function buildQtypeCard(t, id) {
           <div class="tip-title">Estrategia</div>
           <div class="tip-text">${t.tip}</div>
         </div>
+        ${practiceBtn}
       </div>
     </div>
   `;
+
+  if (t.practicePrompt) {
+    setTimeout(() => {
+      const btn = card.querySelector(`[data-prompt-id="${id}"]`);
+      if (btn) {
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(t.practicePrompt);
+            btn.textContent = '✓ Copiado — abriendo Claude...';
+          } catch (e) {
+            btn.textContent = '⚠️ No se pudo copiar, abre Claude manualmente';
+          }
+          window.open('https://claude.ai', '_blank');
+          setTimeout(() => { btn.textContent = '💬 Practicar esto con Claude'; }, 3000);
+        });
+      }
+    }, 0);
+  }
+
   return card;
 }
 
-function attachQtypeListeners() {
-  document.querySelectorAll('.qtype-head').forEach(el => {
+function attachQtypeListeners(containerId) {
+  const container = containerId ? document.getElementById(containerId) : document;
+  container.querySelectorAll('.qtype-head').forEach(el => {
+    if (el.dataset.listenerAttached) return;
+    el.dataset.listenerAttached = 'true';
     el.addEventListener('click', () => {
       const card = document.getElementById('qc-' + el.dataset.id);
       card.classList.toggle('open');
