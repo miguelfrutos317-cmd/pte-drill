@@ -1,5 +1,5 @@
 const CACHE_NAME = 'pte-drill-v1';
-const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png', './chunks-data.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

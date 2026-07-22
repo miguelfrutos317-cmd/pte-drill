@@ -54,6 +54,15 @@
   .streak { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--bone-dim); }
   .streak b { color: var(--ember); font-weight: 700; }
 
+  .claude-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--carbon-2); border: 1px solid var(--ember-dim);
+    color: var(--ember); font-family: 'Archivo', sans-serif; font-weight: 600;
+    font-size: 11.5px; padding: 7px 12px; border-radius: 20px;
+    text-decoration: none; white-space: nowrap;
+  }
+  .claude-btn:active { opacity: 0.7; }
+
   .tabs { display: flex; gap: 6px; max-width: 640px; margin: 0 auto; padding: 0 20px 14px; }
   .tab {
     flex: 1; text-align: center; padding: 9px 4px; border-radius: 8px;
@@ -163,6 +172,27 @@
     border: 1px solid var(--ember-dim); border-radius: 6px; padding: 2px 7px;
   }
   .word-es { font-size: 13px; color: var(--bone-dim); font-style: italic; margin-bottom: 12px; }
+
+  .search-row { margin-bottom: 14px; }
+  .search-input {
+    width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--carbon-2); color: var(--bone); font-family: 'Archivo', sans-serif;
+    font-size: 14px; outline: none;
+  }
+  .search-input:focus { border-color: var(--ember); }
+  .search-input::placeholder { color: var(--bone-dim); }
+
+  .pron-block {
+    margin-bottom: 12px; padding: 10px 12px; background: rgba(232,135,58,0.07);
+    border-left: 2px solid var(--ember); border-radius: 6px;
+  }
+  .pron-guide {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--ember);
+    font-weight: 700; margin-bottom: 4px;
+  }
+  .pron-note {
+    font-size: 12px; color: var(--bone-dim); line-height: 1.5;
+  }
   .word-example {
     font-size: 13px; color: var(--bone); background: var(--carbon); border-radius: 8px;
     padding: 10px 12px; border-left: 2px solid var(--sky); margin-bottom: 12px; line-height: 1.5;
@@ -175,6 +205,26 @@
     font-weight: 600; cursor: pointer; text-align: center;
   }
   .channel-btn.done { background: var(--sage); border-color: var(--sage); color: var(--carbon); }
+
+  .record-panel {
+    margin-top: 10px; padding: 12px; background: var(--carbon); border-radius: 10px;
+    border: 1px solid var(--sky); display: none;
+  }
+  .record-panel.open { display: block; }
+  .record-row { display: flex; gap: 8px; align-items: center; }
+  .rec-btn {
+    flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: none;
+    background: #c0524a; color: white; font-size: 15px; cursor: pointer;
+  }
+  .rec-btn.recording { animation: recPulse 1s ease-in-out infinite; }
+  @keyframes recPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(192,82,74,0.5); } 50% { box-shadow: 0 0 0 8px rgba(192,82,74,0); } }
+  .play-btn {
+    flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--sage);
+    background: transparent; color: var(--sage); font-size: 15px; cursor: pointer;
+  }
+  .play-btn:disabled { opacity: 0.3; }
+  .record-status { font-size: 11.5px; color: var(--bone-dim); flex: 1; }
+  .record-hint { font-size: 11px; color: var(--bone-dim); margin-top: 8px; line-height: 1.5; }
 
   .review-banner {
     background: rgba(107, 147, 168, 0.12); border: 1px solid var(--sky); border-radius: 12px;
@@ -195,6 +245,10 @@
   <div class="topbar-inner">
     <div class="brand-row">
       <div class="brand">PTE <span>DRILL</span></div>
+      <a class="claude-btn" href="https://claude.ai" target="_blank" rel="noopener">💬 Hablar con Claude</a>
+    </div>
+    <div class="brand-row" style="margin-bottom:14px;">
+      <div style="font-size:11px; color:var(--bone-dim);">Cuéntale tus fallas del día</div>
       <div class="streak"><b id="totalWords">0</b> chunks activos</div>
     </div>
   </div>
@@ -209,18 +263,20 @@
 
 <div id="tab-vocab">
   <div class="hero">
-    <div class="hero-eyebrow">10 chunks nuevos por día · repetición espaciada</div>
-    <h1 class="hero-title">Aprende <em>10</em>, no olvides <em>ninguno</em></h1>
-    <p class="hero-sub">Cada chunk se repasa a los 1, 3, 7 y 14 días — el punto donde la ciencia dice que se consolida en memoria a largo plazo, no solo a corto plazo.</p>
+    <div class="hero-eyebrow">Banco de 150+ chunks · repetición espaciada</div>
+    <h1 class="hero-title">Aprende en bloques,<br><em>no olvides ninguno</em></h1>
+    <p class="hero-sub">Cada chunk trae traducción, guía de pronunciación aproximada, ejemplo y opción de grabarte. Repásalos a los 1, 3, 7 y 14 días para consolidarlos en memoria a largo plazo.</p>
   </div>
 
   <div class="stats-row">
-    <div class="stat-box"><div class="stat-num" id="statNew">10</div><div class="stat-label">nuevos hoy</div></div>
-    <div class="stat-box"><div class="stat-num" id="statReview">0</div><div class="stat-label">para repasar</div></div>
+    <div class="stat-box"><div class="stat-num" id="statTotal">150</div><div class="stat-label">chunks totales</div></div>
     <div class="stat-box"><div class="stat-num" id="statMastered">0</div><div class="stat-label">dominados</div></div>
   </div>
 
   <div class="feed">
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="🔎 Buscar un chunk en inglés o español...">
+    </div>
     <div class="vocab-day-selector" id="daySelector"></div>
     <div id="reviewBannerSlot"></div>
     <div id="wordList"></div>
@@ -268,73 +324,22 @@
   Vocabulario: repetición espaciada (Ebbinghaus / Cepeda) · 8-10 palabras nuevas/día
 </div>
 
+<script src="chunks-data.js"></script>
 <script>
-// ============ VOCAB DATA: 10 chunks/day x 5 days, tagged by PTE-relevant context ============
-const VOCAB_DAYS = {
-  1: [
-    {en:"in terms of", es:"en términos de", ex:"In terms of cost, this option is cheaper.", tag:"Writing"},
-    {en:"as a result of", es:"como resultado de", ex:"As a result of the delay, the meeting was rescheduled.", tag:"Writing"},
-    {en:"to a great extent", es:"en gran medida", ex:"The outcome depends, to a great extent, on preparation.", tag:"Speaking"},
-    {en:"on the other hand", es:"por otro lado", ex:"On the other hand, the second approach is riskier.", tag:"Writing"},
-    {en:"it is worth noting", es:"vale la pena notar", ex:"It is worth noting that prices have risen sharply.", tag:"Writing"},
-    {en:"in the long run", es:"a largo plazo", ex:"In the long run, this strategy saves money.", tag:"Speaking"},
-    {en:"a wide range of", es:"una amplia gama de", ex:"The report covers a wide range of topics.", tag:"Reading"},
-    {en:"take into account", es:"tomar en cuenta", ex:"You need to take into account the weather conditions.", tag:"Speaking"},
-    {en:"give rise to", es:"dar lugar a", ex:"The policy gave rise to widespread criticism.", tag:"Reading"},
-    {en:"in light of", es:"a la luz de / dado que", ex:"In light of recent events, the plan was cancelled.", tag:"Writing"}
-  ],
-  2: [
-    {en:"strike a balance", es:"encontrar un equilibrio", ex:"We need to strike a balance between work and rest.", tag:"Speaking"},
-    {en:"account for", es:"explicar / representar (una proporción)", ex:"This factor accounts for 40% of the total cost.", tag:"Reading"},
-    {en:"prone to", es:"propenso a", ex:"The region is prone to flooding in winter.", tag:"Reading"},
-    {en:"in contrast to", es:"en contraste con", ex:"In contrast to last year, sales have improved.", tag:"Writing"},
-    {en:"with regard to", es:"con respecto a", ex:"With regard to the budget, no changes were made.", tag:"Writing"},
-    {en:"far-reaching", es:"de gran alcance", ex:"The decision had far-reaching consequences.", tag:"Reading"},
-    {en:"come to terms with", es:"aceptar / hacerse a la idea de", ex:"She had to come to terms with the changes.", tag:"Speaking"},
-    {en:"shed light on", es:"arrojar luz sobre", ex:"The study sheds light on climate patterns.", tag:"Reading"},
-    {en:"a case in point", es:"un ejemplo claro de esto", ex:"A case in point is the recent policy change.", tag:"Writing"},
-    {en:"bear in mind", es:"tener en cuenta / recordar", ex:"Bear in mind that the office closes early.", tag:"Speaking"}
-  ],
-  3: [
-    {en:"first and foremost", es:"antes que nada / primero que todo", ex:"First and foremost, safety must be the priority.", tag:"Speaking"},
-    {en:"in the face of", es:"frente a / ante", ex:"In the face of adversity, they kept working.", tag:"Reading"},
-    {en:"go hand in hand with", es:"ir de la mano con", ex:"Growth goes hand in hand with investment.", tag:"Writing"},
-    {en:"at the heart of", es:"en el centro de / lo esencial de", ex:"Trust is at the heart of good leadership.", tag:"Speaking"},
-    {en:"pave the way for", es:"abrir el camino para", ex:"This discovery paved the way for new research.", tag:"Reading"},
-    {en:"a growing body of evidence", es:"un cuerpo creciente de evidencia", ex:"A growing body of evidence supports this theory.", tag:"Reading"},
-    {en:"draw a distinction between", es:"establecer una diferencia entre", ex:"We must draw a distinction between the two cases.", tag:"Writing"},
-    {en:"by and large", es:"en general / mayormente", ex:"By and large, the plan was successful.", tag:"Speaking"},
-    {en:"call into question", es:"poner en duda", ex:"The results call into question the original method.", tag:"Reading"},
-    {en:"a turning point", es:"un punto de inflexión", ex:"That meeting was a turning point for the company.", tag:"Speaking"}
-  ],
-  4: [
-    {en:"under way", es:"en marcha / en curso", ex:"Construction work is already under way.", tag:"Reading"},
-    {en:"a rule of thumb", es:"una regla general / práctica", ex:"As a rule of thumb, arrive 10 minutes early.", tag:"Speaking"},
-    {en:"in conjunction with", es:"junto con", ex:"The workshop runs in conjunction with the main course.", tag:"Writing"},
-    {en:"far from", es:"lejos de (ser)", ex:"The results are far from conclusive.", tag:"Reading"},
-    {en:"stem from", es:"originarse de / provenir de", ex:"The problem stems from a lack of funding.", tag:"Writing"},
-    {en:"on the whole", es:"en general", ex:"On the whole, the feedback was positive.", tag:"Speaking"},
-    {en:"a driving force", es:"una fuerza motora / impulsora", ex:"Innovation is a driving force behind growth.", tag:"Writing"},
-    {en:"put into perspective", es:"poner en perspectiva", ex:"Let's put these numbers into perspective.", tag:"Speaking"},
-    {en:"a double-edged sword", es:"un arma de doble filo", ex:"Social media is a double-edged sword.", tag:"Speaking"},
-    {en:"underpin", es:"sustentar / respaldar", ex:"These figures underpin the report's conclusions.", tag:"Reading"}
-  ],
-  5: [
-    {en:"conducive to", es:"propicio para / favorable a", ex:"A quiet room is conducive to studying.", tag:"Writing"},
-    {en:"in tandem with", es:"junto con / en paralelo con", ex:"Prices rose in tandem with demand.", tag:"Writing"},
-    {en:"a case of trial and error", es:"cuestión de ensayo y error", ex:"Finding the right method was trial and error.", tag:"Speaking"},
-    {en:"tip the balance", es:"inclinar la balanza", ex:"That last argument tipped the balance in his favor.", tag:"Speaking"},
-    {en:"warrant further investigation", es:"ameritar más investigación", ex:"These findings warrant further investigation.", tag:"Reading"},
-    {en:"at odds with", es:"en desacuerdo con / contradice", ex:"His statement is at odds with the evidence.", tag:"Reading"},
-    {en:"a far cry from", es:"muy distinto de / lejos de ser", ex:"The results were a far cry from expectations.", tag:"Speaking"},
-    {en:"come into play", es:"entrar en juego", ex:"Several factors come into play in this decision.", tag:"Writing"},
-    {en:"a stepping stone", es:"un trampolín / paso intermedio", ex:"This job is a stepping stone to bigger things.", tag:"Speaking"},
-    {en:"gain momentum", es:"tomar impulso / ganar fuerza", ex:"The campaign is gaining momentum nationwide.", tag:"Reading"}
-  ]
-};
+// ============ VOCAB: banco de 150+ chunks por categoría (chunks-data.js) ============
 
-const STORAGE_KEY = 'pte-drill-progress-v1';
-const DAY_KEY = 'pte-drill-currentday-v1';
+const STORAGE_KEY = 'pte-drill-progress-v2';
+const CAT_KEY = 'pte-drill-currentcat-v1';
+
+const CATEGORY_LABELS = {
+  academic: "Conectores académicos",
+  pte_speaking: "Frases para PTE Speaking",
+  work: "Trabajo y negocio",
+  daily: "Vida diaria",
+  phonetics_drill: "Sonidos difíciles (drill)",
+  reading_vocab: "Vocabulario académico",
+  opinions: "Opiniones y respuestas"
+};
 
 function loadProgress() {
   try {
@@ -346,34 +351,28 @@ function saveProgress() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
 }
 
-let currentDay = parseInt(localStorage.getItem(DAY_KEY)) || 1;
-let progress = loadProgress(); // { "1::in terms of": {written:true, audio:false, spoken:false} }
+let currentCategory = localStorage.getItem(CAT_KEY) || 'academic';
+let searchTerm = '';
+let progress = loadProgress(); // { "academic::in terms of": {written:true, spoken:false} }
 
-function wordKey(day, en) { return day + "::" + en; }
+function wordKey(cat, en) { return cat + "::" + en; }
 
-function toggleChannel(day, en, channel) {
-  const key = wordKey(day, en);
-  if (!progress[key]) progress[key] = {written:false, audio:false, spoken:false};
+function toggleChannel(cat, en, channel) {
+  const key = wordKey(cat, en);
+  if (!progress[key]) progress[key] = {written:false, spoken:false};
   progress[key][channel] = !progress[key][channel];
   saveProgress();
   renderVocab();
 }
 
-function isMastered(day, en) {
-  const key = wordKey(day, en);
-  const p = progress[key];
-  return p && p.written && p.audio && p.spoken;
-}
-
 function renderDaySelector() {
   const sel = document.getElementById('daySelector');
   sel.innerHTML = '';
-  Object.keys(VOCAB_DAYS).forEach(d => {
-    d = parseInt(d);
+  Object.keys(CHUNK_BANK).forEach(cat => {
     const btn = document.createElement('div');
-    btn.className = 'vocab-day-btn' + (d === currentDay ? ' active' : '');
-    btn.textContent = 'Día ' + d;
-    btn.onclick = () => { currentDay = d; localStorage.setItem(DAY_KEY, d); renderVocab(); };
+    btn.className = 'vocab-day-btn' + (cat === currentCategory ? ' active' : '');
+    btn.textContent = CATEGORY_LABELS[cat] || cat;
+    btn.onclick = () => { currentCategory = cat; localStorage.setItem(CAT_KEY, cat); renderVocab(); };
     sel.appendChild(btn);
   });
 }
@@ -383,43 +382,91 @@ function renderVocab() {
   const list = document.getElementById('wordList');
   list.innerHTML = '';
 
-  const words = VOCAB_DAYS[currentDay];
-  let masteredHere = 0;
+  let words = CHUNK_BANK[currentCategory] || [];
+  if (searchTerm.trim()) {
+    const t = searchTerm.trim().toLowerCase();
+    words = ALL_CHUNKS.filter(w => w.en.toLowerCase().includes(t) || w.es.toLowerCase().includes(t));
+  }
 
+  let masteredHere = 0;
   const bannerSlot = document.getElementById('reviewBannerSlot');
-  bannerSlot.innerHTML = `<div class="review-banner">💡 <b>Repetición espaciada:</b> vuelve a estos chunks del Día ${currentDay} en 1, 3, 7 y 14 días. No necesitas releer todo — solo di cada chunk en voz alta de memoria y marca si te acordaste.</div>`;
+  if (searchTerm.trim()) {
+    bannerSlot.innerHTML = `<div class="review-banner">🔎 Resultados de búsqueda para "<b>${searchTerm}</b>" — ${words.length} chunks encontrados en todo el banco.</div>`;
+  } else {
+    bannerSlot.innerHTML = `<div class="review-banner">💡 <b>Repetición espaciada:</b> revisa esta categoría en 1, 3, 7 y 14 días. Di cada chunk en voz alta de memoria antes de mirar la traducción.</div>`;
+  }
 
   words.forEach(w => {
-    const key = wordKey(currentDay, w.en);
-    const p = progress[key] || {written:false, audio:false, spoken:false};
-    if (p.written && p.audio && p.spoken) masteredHere++;
+    const cat = w.category || currentCategory;
+    const key = wordKey(cat, w.en);
+    const p = progress[key] || {written:false, spoken:false};
+    if (p.written && p.spoken) masteredHere++;
 
     const card = document.createElement('div');
     card.className = 'word-card';
+    const cardId = 'wc-' + cat + '-' + w.en.replace(/[^a-zA-Z0-9]/g, '');
+
+    const pronBlock = (w.guide || w.note) ? `
+      <div class="pron-block">
+        ${w.guide ? `<div class="pron-guide">🗣️ ${w.guide}</div>` : ''}
+        ${w.note ? `<div class="pron-note">${w.note}</div>` : ''}
+      </div>` : '';
+
     card.innerHTML = `
       <div class="word-head">
         <div class="word-en">${w.en}</div>
-        <div class="word-tag">${w.tag}</div>
+        <div class="word-tag">${CATEGORY_LABELS[cat] || cat}</div>
       </div>
       <div class="word-es">${w.es}</div>
+      ${pronBlock}
       <div class="word-example">${w.ex}</div>
       <div class="channel-row">
-        <button class="channel-btn ${p.written ? 'done' : ''}" data-day="${currentDay}" data-en="${w.en}" data-ch="written">✍️ Escrito</button>
-        <button class="channel-btn ${p.audio ? 'done' : ''}" data-day="${currentDay}" data-en="${w.en}" data-ch="audio">🎧 Auditivo</button>
-        <button class="channel-btn ${p.spoken ? 'done' : ''}" data-day="${currentDay}" data-en="${w.en}" data-ch="spoken">🗣️ Hablado</button>
+        <button class="channel-btn ${p.written ? 'done' : ''}" data-cat="${cat}" data-en="${w.en}" data-ch="written">✍️ Escrito</button>
+        <button class="channel-btn" data-listen="${w.en.replace(/'/g, "\\'")}">🔊 Escuchar</button>
+        <button class="channel-btn ${p.spoken ? 'done' : ''}" data-toggle-rec="${cardId}">🗣️ Hablado</button>
+      </div>
+      <div class="record-panel" id="${cardId}">
+        <div class="record-row">
+          <button class="rec-btn" data-rec-start="${cardId}">●</button>
+          <button class="play-btn" data-rec-play="${cardId}" disabled>▶</button>
+          <div class="record-status" id="${cardId}-status">Toca ● para grabarte diciendo el chunk</div>
+        </div>
+        <div class="record-hint">Escucha primero con 🔊, luego grábate imitando el ritmo (shadowing). Cuando quedes conforme, marca abajo.</div>
+        <button class="channel-btn ${p.spoken ? 'done' : ''}" style="margin-top:10px; width:100%;" data-cat="${cat}" data-en="${w.en}" data-ch="spoken">${p.spoken ? '✓ Marcado como practicado' : 'Marcar como practicado'}</button>
       </div>
     `;
     list.appendChild(card);
   });
 
-  document.querySelectorAll('.channel-btn').forEach(btn => {
+  document.querySelectorAll('.channel-btn[data-ch]').forEach(btn => {
     btn.addEventListener('click', () => {
-      toggleChannel(btn.dataset.day, btn.dataset.en, btn.dataset.ch);
+      toggleChannel(btn.dataset.cat, btn.dataset.en, btn.dataset.ch);
     });
   });
 
+  document.querySelectorAll('[data-listen]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      speakText(btn.dataset.listen);
+    });
+  });
+
+  document.querySelectorAll('[data-toggle-rec]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const panel = document.getElementById(btn.dataset.toggleRec);
+      panel.classList.toggle('open');
+    });
+  });
+
+  document.querySelectorAll('[data-rec-start]').forEach(btn => {
+    btn.addEventListener('click', () => toggleRecording(btn.dataset.recStart));
+  });
+
+  document.querySelectorAll('[data-rec-play]').forEach(btn => {
+    btn.addEventListener('click', () => playRecording(btn.dataset.recPlay));
+  });
+
   document.getElementById('statMastered').textContent = masteredHere;
-  document.getElementById('totalWords').textContent = Object.keys(VOCAB_DAYS).length * 10;
+  document.getElementById('totalWords').textContent = ALL_CHUNKS.length;
 }
 
 // ============ SPEAKING TAB ============
@@ -654,6 +701,76 @@ document.querySelectorAll('.tab').forEach(tab => {
       document.getElementById('tab-' + name).style.display = (name === tab.dataset.tab) ? 'block' : 'none';
     });
   });
+});
+
+// ============ AUDIO: síntesis de voz (escuchar) + grabación (hablado) ============
+function speakText(text) {
+  if (!('speechSynthesis' in window)) {
+    alert('Tu navegador no soporta lectura en voz alta. Intenta con Safari actualizado.');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = 0.92;
+  window.speechSynthesis.speak(utter);
+}
+
+const recorders = {};
+
+async function toggleRecording(cardId) {
+  const statusEl = document.getElementById(cardId + '-status');
+  const recBtn = document.querySelector(`[data-rec-start="${cardId}"]`);
+  const playBtn = document.querySelector(`[data-rec-play="${cardId}"]`);
+
+  if (recorders[cardId] && recorders[cardId].isRecording) {
+    recorders[cardId].mediaRecorder.stop();
+    recorders[cardId].isRecording = false;
+    recBtn.classList.remove('recording');
+    statusEl.textContent = 'Procesando...';
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    statusEl.textContent = 'Tu navegador no permite grabar audio aquí.';
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mediaRecorder = new MediaRecorder(stream);
+    const chunks = [];
+
+    mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(chunks, { type: 'audio/webm' });
+      const url = URL.createObjectURL(blob);
+      recorders[cardId].audioURL = url;
+      stream.getTracks().forEach(t => t.stop());
+      statusEl.textContent = '✓ Grabado — toca ▶ para escucharte';
+      playBtn.disabled = false;
+    };
+
+    recorders[cardId] = { mediaRecorder, chunks, isRecording: true, audioURL: null };
+    mediaRecorder.start();
+    recBtn.classList.add('recording');
+    statusEl.textContent = 'Grabando... toca de nuevo para parar';
+  } catch (err) {
+    statusEl.textContent = 'No se pudo acceder al micrófono. Revisa permisos de Safari.';
+  }
+}
+
+function playRecording(cardId) {
+  const rec = recorders[cardId];
+  if (rec && rec.audioURL) {
+    const audio = new Audio(rec.audioURL);
+    audio.play();
+  }
+}
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchTerm = e.target.value;
+  renderVocab();
 });
 
 renderVocab();
