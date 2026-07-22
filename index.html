@@ -203,6 +203,56 @@
   .pron-note {
     font-size: 12px; color: var(--bone-dim); line-height: 1.5;
   }
+  .example-carousel {
+    margin-bottom: 12px; background: var(--carbon); border-radius: 8px;
+    border-left: 2px solid var(--sky); overflow: hidden;
+  }
+  .example-carousel-viewport {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .example-carousel-viewport::-webkit-scrollbar { display: none; }
+  .example-slide {
+    flex: 0 0 100%; scroll-snap-align: start; padding: 10px 12px;
+    font-size: 13px; color: var(--bone); line-height: 1.5; box-sizing: border-box;
+  }
+  .example-carousel-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 10px 8px; font-size: 10.5px; color: var(--bone-dim); font-family: 'JetBrains Mono', monospace;
+  }
+  .example-nav-btn {
+    background: none; border: none; color: var(--sky); font-size: 14px; cursor: pointer; padding: 2px 8px;
+  }
+  .example-nav-btn:disabled { opacity: 0.25; }
+  .example-dots { display: flex; gap: 4px; }
+  .example-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
+  .example-dot.active { background: var(--sky); }
+
+  .word-status-badge {
+    font-size: 9.5px; font-family: 'JetBrains Mono', monospace; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .word-status-badge.new { background: rgba(122,148,113,0.15); color: var(--sage); border: 1px solid var(--sage); }
+  .word-status-badge.review { background: rgba(107,147,168,0.15); color: var(--sky); border: 1px solid var(--sky); }
+  .word-status-badge.learned { background: rgba(232,135,58,0.15); color: var(--ember); border: 1px solid var(--ember-dim); }
+
+  .word-card.is-learned { opacity: 0.55; }
+  .learned-check-btn {
+    width: 100%; margin-top: 10px; padding: 11px; border-radius: 9px; border: 1px solid var(--sage);
+    background: transparent; color: var(--sage); font-weight: 700; font-size: 12.5px; cursor: pointer;
+    font-family: 'Archivo', sans-serif;
+  }
+  .learned-check-btn.done { background: var(--sage); color: var(--carbon); }
+  .learned-check-btn:disabled { opacity: 0.5; }
+
+  .daily-progress-bar {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+    background: var(--carbon-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  }
+  .daily-progress-track { flex: 1; height: 6px; background: var(--carbon); border-radius: 3px; overflow: hidden; }
+  .daily-progress-fill { height: 100%; background: var(--ember); border-radius: 3px; transition: width 0.3s ease; }
+  .daily-progress-label { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--bone-dim); white-space: nowrap; }
+
   .word-example {
     font-size: 13px; color: var(--bone); background: var(--carbon); border-radius: 8px;
     padding: 10px 12px; border-left: 2px solid var(--sky); margin-bottom: 12px; line-height: 1.5;
@@ -265,6 +315,11 @@
   <div class="tabs">
     <div class="tab active" data-tab="vocab">Vocabulario</div>
     <div class="tab" data-tab="phrasal">Phrasal V.</div>
+    <div class="tab" data-tab="nouns">Nouns</div>
+    <div class="tab" data-tab="verbs">Verbs</div>
+    <div class="tab" data-tab="adjectives">Adjectives</div>
+    <div class="tab" data-tab="adverbs">Adverbs</div>
+    <div class="tab" data-tab="prepositions">Prepositions</div>
     <div class="tab" data-tab="speaking">Speaking</div>
     <div class="tab" data-tab="writing">Writing</div>
     <div class="tab" data-tab="listening">Listening</div>
@@ -316,6 +371,106 @@
   </div>
 </div>
 
+<div id="tab-nouns" style="display:none">
+  <div class="hero">
+    <div class="hero-eyebrow">Nouns · sustantivos más usados</div>
+    <h1 class="hero-title">Los sustantivos<br><em>que aparecen siempre</em></h1>
+    <p class="hero-sub">Vocabulario académico de alta frecuencia (80/20) — los sustantivos que más rinden en Reading, Writing y Listening.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="statTotalNouns">0</div><div class="stat-label">sustantivos</div></div>
+    <div class="stat-box"><div class="stat-num" id="statMasteredNouns">0</div><div class="stat-label">dominados</div></div>
+  </div>
+  <div class="feed">
+    <div class="search-row">
+      <input type="text" id="searchInputNouns" class="search-input" placeholder="🔎 Buscar un sustantivo...">
+    </div>
+    <div class="vocab-day-selector" id="daySelectorNouns"></div>
+    <div id="reviewBannerSlotNouns"></div>
+    <div id="wordListNouns"></div>
+  </div>
+</div>
+
+<div id="tab-verbs" style="display:none">
+  <div class="hero">
+    <div class="hero-eyebrow">Verbs · verbos más usados</div>
+    <h1 class="hero-title">Verbos académicos,<br><em>no phrasal verbs</em></h1>
+    <p class="hero-sub">Los verbos de una sola palabra que más aparecen en textos y conferencias académicas.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="statTotalVerbs">0</div><div class="stat-label">verbos</div></div>
+    <div class="stat-box"><div class="stat-num" id="statMasteredVerbs">0</div><div class="stat-label">dominados</div></div>
+  </div>
+  <div class="feed">
+    <div class="search-row">
+      <input type="text" id="searchInputVerbs" class="search-input" placeholder="🔎 Buscar un verbo...">
+    </div>
+    <div class="vocab-day-selector" id="daySelectorVerbs"></div>
+    <div id="reviewBannerSlotVerbs"></div>
+    <div id="wordListVerbs"></div>
+  </div>
+</div>
+
+<div id="tab-adjectives" style="display:none">
+  <div class="hero">
+    <div class="hero-eyebrow">Adjectives · adjetivos más usados</div>
+    <h1 class="hero-title">Adjetivos que<br><em>suman puntos</em></h1>
+    <p class="hero-sub">Describen con precisión académica — clave para Describe Image y Writing.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="statTotalAdjectives">0</div><div class="stat-label">adjetivos</div></div>
+    <div class="stat-box"><div class="stat-num" id="statMasteredAdjectives">0</div><div class="stat-label">dominados</div></div>
+  </div>
+  <div class="feed">
+    <div class="search-row">
+      <input type="text" id="searchInputAdjectives" class="search-input" placeholder="🔎 Buscar un adjetivo...">
+    </div>
+    <div class="vocab-day-selector" id="daySelectorAdjectives"></div>
+    <div id="reviewBannerSlotAdjectives"></div>
+    <div id="wordListAdjectives"></div>
+  </div>
+</div>
+
+<div id="tab-adverbs" style="display:none">
+  <div class="hero">
+    <div class="hero-eyebrow">Adverbs · adverbios más usados</div>
+    <h1 class="hero-title">Adverbios de<br><em>conexión de ideas</em></h1>
+    <p class="hero-sub">Los que le dan fluidez lógica a tus respuestas de Speaking y Writing.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="statTotalAdverbs">0</div><div class="stat-label">adverbios</div></div>
+    <div class="stat-box"><div class="stat-num" id="statMasteredAdverbs">0</div><div class="stat-label">dominados</div></div>
+  </div>
+  <div class="feed">
+    <div class="search-row">
+      <input type="text" id="searchInputAdverbs" class="search-input" placeholder="🔎 Buscar un adverbio...">
+    </div>
+    <div class="vocab-day-selector" id="daySelectorAdverbs"></div>
+    <div id="reviewBannerSlotAdverbs"></div>
+    <div id="wordListAdverbs"></div>
+  </div>
+</div>
+
+<div id="tab-prepositions" style="display:none">
+  <div class="hero">
+    <div class="hero-eyebrow">Prepositions · conectores más usados</div>
+    <h1 class="hero-title">Conectores que<br><em>estructuran tu discurso</em></h1>
+    <p class="hero-sub">Frases preposicionales y conectores de contraste/causa — imprescindibles en Writing académico.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="statTotalPrepositions">0</div><div class="stat-label">conectores</div></div>
+    <div class="stat-box"><div class="stat-num" id="statMasteredPrepositions">0</div><div class="stat-label">dominados</div></div>
+  </div>
+  <div class="feed">
+    <div class="search-row">
+      <input type="text" id="searchInputPrepositions" class="search-input" placeholder="🔎 Buscar un conector...">
+    </div>
+    <div class="vocab-day-selector" id="daySelectorPrepositions"></div>
+    <div id="reviewBannerSlotPrepositions"></div>
+    <div id="wordListPrepositions"></div>
+  </div>
+</div>
+
 <div id="tab-speaking" style="display:none">
   <div class="hero">
     <div class="hero-eyebrow">Speaking & Writing · Parte 1</div>
@@ -359,10 +514,130 @@
 
 <script src="chunks-data.js"></script>
 <script src="phrasal-verbs-data.js"></script>
+<script src="grammar-data.js"></script>
 <script>
 // ============ VOCAB: banco de 150+ chunks por categoría (chunks-data.js) ============
 
-const STORAGE_KEY = 'pte-drill-progress-v2';
+// ============ SISTEMA DE REPETICIÓN ESPACIADA (SRS) ============
+const STORAGE_KEY = 'pte-drill-srs-v1';
+const DAILY_NEW_LIMIT = 9; // 8-10 palabras nuevas por día, por categoría
+const SRS_INTERVALS_DAYS = [1, 3, 7, 14, 30]; // días hasta el próximo repaso según nivel
+
+function todayStr() {
+  return new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+}
+function daysBetween(dateStr1, dateStr2) {
+  const d1 = new Date(dateStr1), d2 = new Date(dateStr2);
+  return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+}
+function addDays(dateStr, days) {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+}
+
+let progress = loadProgress();
+// progress[key] = { written:false, spoken:false, level:0, nextReview: 'YYYY-MM-DD', learnedAt: 'YYYY-MM-DD'|null, firstSeenDate: 'YYYY-MM-DD' }
+
+function wordKey(cat, en) { return cat + "::" + en; }
+
+function getWordState(cat, en) {
+  const key = wordKey(cat, en);
+  if (!progress[key]) {
+    return { written:false, spoken:false, level:0, nextReview:null, learnedAt:null, firstSeenDate:null };
+  }
+  return progress[key];
+}
+
+// Determina el estado visual de una palabra: 'new' | 'active' (en cola, no aprendida aún) | 'review' (toca repasar hoy) | 'learned' (dominada, no toca hoy)
+function getWordStatus(cat, en) {
+  const st = getWordState(cat, en);
+  const today = todayStr();
+  if (!st.firstSeenDate) return 'new';
+  if (st.written && st.spoken) {
+    // ya pasó por escrito+hablado al menos una vez => entra al ciclo SRS
+    if (st.nextReview && st.nextReview <= today) return 'review';
+    return 'learned';
+  }
+  return 'active'; // ya se mostró (está en la cola de hoy) pero aún no completa escrito+hablado
+}
+
+function toggleChannel(cat, en, channel, rerenderFn) {
+  const key = wordKey(cat, en);
+  const today = todayStr();
+  if (!progress[key]) {
+    progress[key] = { written:false, spoken:false, level:0, nextReview:null, learnedAt:null, firstSeenDate:today };
+  }
+  progress[key][channel] = !progress[key][channel];
+
+  // Si acaba de completar escrito Y hablado por primera vez (o tras un repaso), avanza el nivel SRS
+  if (progress[key].written && progress[key].spoken) {
+    const level = Math.min(progress[key].level, SRS_INTERVALS_DAYS.length - 1);
+    progress[key].nextReview = addDays(today, SRS_INTERVALS_DAYS[level]);
+    progress[key].level = Math.min(progress[key].level + 1, SRS_INTERVALS_DAYS.length);
+    progress[key].learnedAt = today;
+  } else {
+    // si desmarca uno de los dos, ya no cuenta como completado
+    progress[key].nextReview = null;
+  }
+  saveProgress();
+  rerenderFn();
+}
+
+// Marca una palabra como vista hoy (entra a la cola activa) si aún no tenía firstSeenDate
+function markSeenIfNeeded(cat, en) {
+  const key = wordKey(cat, en);
+  const today = todayStr();
+  if (!progress[key]) {
+    progress[key] = { written:false, spoken:false, level:0, nextReview:null, learnedAt:null, firstSeenDate:today };
+    saveProgress();
+  }
+}
+
+// Selecciona qué palabras mostrar hoy para una categoría dada:
+// 1) todas las que tienen nextReview <= hoy (repaso pendiente)
+// 2) + las que ya están "active" (vistas pero no completadas aún)
+// 3) + rellena con nuevas (nunca vistas) hasta completar DAILY_NEW_LIMIT en total de nuevas+activas
+function getTodaysQueue(allWords, cat) {
+  const today = todayStr();
+  const reviewWords = [];
+  const activeWords = [];
+  const learnedWords = [];
+  const neverSeen = [];
+
+  allWords.forEach(w => {
+    const status = getWordStatus(cat, w.en);
+    if (status === 'review') reviewWords.push(w);
+    else if (status === 'active') activeWords.push(w);
+    else if (status === 'learned') learnedWords.push(w);
+    else neverSeen.push(w);
+  });
+
+  const activeAndNewSlots = Math.max(0, DAILY_NEW_LIMIT - activeWords.length);
+  const newToday = neverSeen.slice(0, activeAndNewSlots);
+
+  // marcar como vistas las nuevas que entran hoy a la cola
+  newToday.forEach(w => markSeenIfNeeded(cat, w.en));
+
+  return {
+    review: reviewWords,
+    active: activeWords,
+    newToday: newToday,
+    learned: learnedWords,
+    queue: [...reviewWords, ...activeWords, ...newToday]
+  };
+}
+
 const CAT_KEY = 'pte-drill-currentcat-v1';
 const CAT_KEY_PHRASAL = 'pte-drill-currentcat-phrasal-v1';
 
@@ -378,34 +653,36 @@ const CATEGORY_LABELS = {
   phrasal_work: "Trabajo",
   phrasal_social: "Social / relaciones",
   phrasal_travel: "Viajes",
-  phrasal_common: "Muy comunes (con preposición)"
+  phrasal_common: "Muy comunes (con preposición)",
+  ...CATEGORY_LABELS_GRAMMAR
 };
-
-function loadProgress() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch (e) { return {}; }
-}
-function saveProgress() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
-}
 
 let currentCategory = localStorage.getItem(CAT_KEY) || 'academic';
 let currentCategoryPhrasal = localStorage.getItem(CAT_KEY_PHRASAL) || 'phrasal_daily';
 let searchTerm = '';
 let searchTermPhrasal = '';
-let progress = loadProgress(); // { "academic::in terms of": {written:true, spoken:false} }
 
-function wordKey(cat, en) { return cat + "::" + en; }
+const CAT_KEY_NOUNS = 'pte-drill-currentcat-nouns-v1';
+const CAT_KEY_VERBS = 'pte-drill-currentcat-verbs-v1';
+const CAT_KEY_ADJECTIVES = 'pte-drill-currentcat-adjectives-v1';
+const CAT_KEY_ADVERBS = 'pte-drill-currentcat-adverbs-v1';
+const CAT_KEY_PREPOSITIONS = 'pte-drill-currentcat-prepositions-v1';
 
-function toggleChannel(cat, en, channel, rerenderFn) {
-  const key = wordKey(cat, en);
-  if (!progress[key]) progress[key] = {written:false, spoken:false};
-  progress[key][channel] = !progress[key][channel];
-  saveProgress();
-  rerenderFn();
-}
+let currentCategoryNouns = localStorage.getItem(CAT_KEY_NOUNS) || 'nouns_academic';
+let currentCategoryVerbs = localStorage.getItem(CAT_KEY_VERBS) || 'verbs_academic';
+let currentCategoryAdjectives = localStorage.getItem(CAT_KEY_ADJECTIVES) || 'adjectives_academic';
+let currentCategoryAdverbs = localStorage.getItem(CAT_KEY_ADVERBS) || 'adverbs_academic';
+let currentCategoryPrepositions = localStorage.getItem(CAT_KEY_PREPOSITIONS) || 'prepositions_connectors';
+
+let searchTermNouns = '';
+let searchTermVerbs = '';
+let searchTermAdjectives = '';
+let searchTermAdverbs = '';
+let searchTermPrepositions = '';
+
+// Bancos de una sola categoría — se filtran para que el selector de categorías
+// de cada pestaña solo muestre las categorías propias de esa pestaña.
+function singleCatBank(cat) { return { [cat]: GRAMMAR_BANK[cat] }; }
 
 // ---- Config genérica reutilizable para renderizar cualquier banco de chunks ----
 function renderBank(config) {
@@ -428,29 +705,42 @@ function renderBank(config) {
   const list = document.getElementById(listId);
   list.innerHTML = '';
 
-  let words = bank[currentCat] || [];
+  const bannerSlot = document.getElementById(bannerId);
+  let wordsToShow;
+  let masteredHere = 0;
+  let totalLearnedInCategory = 0;
+
+  const categoryItems = bank[currentCat] || [];
+  categoryItems.forEach(w => {
+    if (getWordStatus(currentCat, w.en) === 'learned') totalLearnedInCategory++;
+  });
+
   if (search.trim()) {
     const t = search.trim().toLowerCase();
-    words = allItems.filter(w => w.en.toLowerCase().includes(t) || w.es.toLowerCase().includes(t));
-  }
-
-  let masteredHere = 0;
-  const bannerSlot = document.getElementById(bannerId);
-  if (search.trim()) {
-    bannerSlot.innerHTML = `<div class="review-banner">🔎 Resultados de búsqueda para "<b>${search}</b>" — ${words.length} encontrados.</div>`;
+    wordsToShow = allItems.filter(w => w.en.toLowerCase().includes(t) || w.es.toLowerCase().includes(t));
+    bannerSlot.innerHTML = `<div class="review-banner">🔎 Resultados de búsqueda para "<b>${search}</b>" — ${wordsToShow.length} encontrados.</div>`;
   } else {
-    bannerSlot.innerHTML = `<div class="review-banner">💡 <b>Repetición espaciada:</b> revisa esta categoría en 1, 3, 7 y 14 días. Di cada chunk en voz alta de memoria antes de mirar la traducción.</div>`;
+    const q = getTodaysQueue(categoryItems, currentCat);
+    wordsToShow = q.queue;
+    const parts = [];
+    if (q.review.length) parts.push(`<b>${q.review.length} para repasar hoy</b>`);
+    if (q.newToday.length) parts.push(`<b>${q.newToday.length} nuevas</b> de hoy`);
+    if (q.active.length) parts.push(`${q.active.length} pendientes de completar`);
+    const summary = parts.length ? parts.join(' · ') : 'Ya completaste tu cola de hoy 🎉';
+    bannerSlot.innerHTML = `<div class="review-banner">📅 ${summary}. Marca ✍️ Escrito y 🗣️ Hablado para que una palabra pase al ciclo de repaso (1, 3, 7, 14, 30 días).</div>`;
   }
 
-  words.forEach(w => {
+  wordsToShow.forEach(w => {
     const cat = w.category || currentCat;
     const key = wordKey(cat, w.en);
     const p = progress[key] || {written:false, spoken:false};
-    if (p.written && p.spoken) masteredHere++;
+    const status = getWordStatus(cat, w.en);
+    if (status === 'learned') masteredHere++;
 
     const card = document.createElement('div');
-    card.className = 'word-card';
+    card.className = 'word-card' + (status === 'learned' ? ' is-learned' : '');
     const cardId = 'wc-' + cat + '-' + w.en.replace(/[^a-zA-Z0-9]/g, '');
+    const carouselId = cardId + '-ex';
 
     const pronBlock = (w.guide || w.note) ? `
       <div class="pron-block">
@@ -458,14 +748,33 @@ function renderBank(config) {
         ${w.note ? `<div class="pron-note">${w.note}</div>` : ''}
       </div>` : '';
 
+    const badgeMap = {
+      new: '<span class="word-status-badge new">Nueva hoy</span>',
+      active: '<span class="word-status-badge new">En progreso</span>',
+      review: '<span class="word-status-badge review">Repasar hoy</span>',
+      learned: '<span class="word-status-badge learned">✓ Aprendida</span>'
+    };
+    const statusBadge = badgeMap[status] || '';
+
+    const examples = w.examples && w.examples.length ? w.examples : (w.ex ? [w.ex] : ['']);
+    const slidesHtml = examples.map(ex => `<div class="example-slide">${ex}</div>`).join('');
+    const dotsHtml = examples.map((_, i) => `<div class="example-dot${i === 0 ? ' active' : ''}"></div>`).join('');
+
     card.innerHTML = `
       <div class="word-head">
         <div class="word-en">${w.en}</div>
-        <div class="word-tag">${CATEGORY_LABELS[cat] || cat}</div>
+        ${statusBadge}
       </div>
       <div class="word-es">${w.es}</div>
       ${pronBlock}
-      <div class="word-example">${w.ex}</div>
+      <div class="example-carousel" id="${carouselId}">
+        <div class="example-carousel-viewport" data-carousel-viewport="${carouselId}">${slidesHtml}</div>
+        <div class="example-carousel-footer">
+          <button class="example-nav-btn" data-carousel-prev="${carouselId}" disabled>‹</button>
+          <div class="example-dots" data-carousel-dots="${carouselId}">${dotsHtml}</div>
+          <button class="example-nav-btn" data-carousel-next="${carouselId}" ${examples.length <= 1 ? 'disabled' : ''}>›</button>
+        </div>
+      </div>
       <div class="channel-row">
         <button class="channel-btn ${p.written ? 'done' : ''}" data-cat="${cat}" data-en="${w.en}" data-ch="written" data-rerender="${config.rerenderName}">✍️ Escrito</button>
         <button class="channel-btn" data-listen="${w.en.replace(/'/g, "\\'")}">🔊 Escuchar</button>
@@ -509,8 +818,36 @@ function renderBank(config) {
     btn.addEventListener('click', () => playRecording(btn.dataset.recPlay));
   });
 
+  // ---- Carrusel de ejemplos: navegación con flechas + swipe nativo (scroll-snap) ----
+  document.querySelectorAll(`#${listId} .example-carousel`).forEach(carousel => {
+    const id = carousel.id;
+    const viewport = carousel.querySelector(`[data-carousel-viewport="${id}"]`);
+    const prevBtn = carousel.querySelector(`[data-carousel-prev="${id}"]`);
+    const nextBtn = carousel.querySelector(`[data-carousel-next="${id}"]`);
+    const dots = carousel.querySelectorAll(`[data-carousel-dots="${id}"] .example-dot`);
+    const slideCount = dots.length;
+
+    function updateActiveDot() {
+      const idx = Math.round(viewport.scrollLeft / viewport.clientWidth);
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      prevBtn.disabled = idx <= 0;
+      nextBtn.disabled = idx >= slideCount - 1;
+    }
+
+    viewport.addEventListener('scroll', () => {
+      window.requestAnimationFrame(updateActiveDot);
+    }, { passive: true });
+
+    prevBtn.addEventListener('click', () => {
+      viewport.scrollBy({ left: -viewport.clientWidth, behavior: 'smooth' });
+    });
+    nextBtn.addEventListener('click', () => {
+      viewport.scrollBy({ left: viewport.clientWidth, behavior: 'smooth' });
+    });
+  });
+
   document.getElementById(statTotalId).textContent = allItems.length;
-  document.getElementById(statMasteredId).textContent = masteredHere;
+  document.getElementById(statMasteredId).textContent = totalLearnedInCategory;
 }
 
 function renderVocab() {
@@ -530,6 +867,56 @@ function renderPhrasal() {
     statTotalId: 'statTotalPhrasal', statMasteredId: 'statMasteredPhrasal',
     onCategoryChange: (cat) => { currentCategoryPhrasal = cat; localStorage.setItem(CAT_KEY_PHRASAL, cat); },
     rerenderFn: renderPhrasal, rerenderName: 'phrasal'
+  });
+}
+
+function renderNouns() {
+  renderBank({
+    bank: singleCatBank('nouns_academic'), allItems: GRAMMAR_BANK.nouns_academic, currentCat: currentCategoryNouns, search: searchTermNouns,
+    selectorId: 'daySelectorNouns', listId: 'wordListNouns', bannerId: 'reviewBannerSlotNouns',
+    statTotalId: 'statTotalNouns', statMasteredId: 'statMasteredNouns',
+    onCategoryChange: (cat) => { currentCategoryNouns = cat; localStorage.setItem(CAT_KEY_NOUNS, cat); },
+    rerenderFn: renderNouns, rerenderName: 'nouns'
+  });
+}
+
+function renderVerbs() {
+  renderBank({
+    bank: singleCatBank('verbs_academic'), allItems: GRAMMAR_BANK.verbs_academic, currentCat: currentCategoryVerbs, search: searchTermVerbs,
+    selectorId: 'daySelectorVerbs', listId: 'wordListVerbs', bannerId: 'reviewBannerSlotVerbs',
+    statTotalId: 'statTotalVerbs', statMasteredId: 'statMasteredVerbs',
+    onCategoryChange: (cat) => { currentCategoryVerbs = cat; localStorage.setItem(CAT_KEY_VERBS, cat); },
+    rerenderFn: renderVerbs, rerenderName: 'verbs'
+  });
+}
+
+function renderAdjectives() {
+  renderBank({
+    bank: singleCatBank('adjectives_academic'), allItems: GRAMMAR_BANK.adjectives_academic, currentCat: currentCategoryAdjectives, search: searchTermAdjectives,
+    selectorId: 'daySelectorAdjectives', listId: 'wordListAdjectives', bannerId: 'reviewBannerSlotAdjectives',
+    statTotalId: 'statTotalAdjectives', statMasteredId: 'statMasteredAdjectives',
+    onCategoryChange: (cat) => { currentCategoryAdjectives = cat; localStorage.setItem(CAT_KEY_ADJECTIVES, cat); },
+    rerenderFn: renderAdjectives, rerenderName: 'adjectives'
+  });
+}
+
+function renderAdverbs() {
+  renderBank({
+    bank: singleCatBank('adverbs_academic'), allItems: GRAMMAR_BANK.adverbs_academic, currentCat: currentCategoryAdverbs, search: searchTermAdverbs,
+    selectorId: 'daySelectorAdverbs', listId: 'wordListAdverbs', bannerId: 'reviewBannerSlotAdverbs',
+    statTotalId: 'statTotalAdverbs', statMasteredId: 'statMasteredAdverbs',
+    onCategoryChange: (cat) => { currentCategoryAdverbs = cat; localStorage.setItem(CAT_KEY_ADVERBS, cat); },
+    rerenderFn: renderAdverbs, rerenderName: 'adverbs'
+  });
+}
+
+function renderPrepositions() {
+  renderBank({
+    bank: singleCatBank('prepositions_connectors'), allItems: GRAMMAR_BANK.prepositions_connectors, currentCat: currentCategoryPrepositions, search: searchTermPrepositions,
+    selectorId: 'daySelectorPrepositions', listId: 'wordListPrepositions', bannerId: 'reviewBannerSlotPrepositions',
+    statTotalId: 'statTotalPrepositions', statMasteredId: 'statMasteredPrepositions',
+    onCategoryChange: (cat) => { currentCategoryPrepositions = cat; localStorage.setItem(CAT_KEY_PREPOSITIONS, cat); },
+    rerenderFn: renderPrepositions, rerenderName: 'prepositions'
   });
 }
 
@@ -791,7 +1178,7 @@ document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
-    ['vocab','phrasal','speaking','writing','listening','reading'].forEach(name => {
+    ['vocab','phrasal','nouns','verbs','adjectives','adverbs','prepositions','speaking','writing','listening','reading'].forEach(name => {
       document.getElementById('tab-' + name).style.display = (name === tab.dataset.tab) ? 'block' : 'none';
     });
   });
@@ -872,8 +1259,38 @@ document.getElementById('searchInputPhrasal').addEventListener('input', (e) => {
   renderPhrasal();
 });
 
+document.getElementById('searchInputNouns').addEventListener('input', (e) => {
+  searchTermNouns = e.target.value;
+  renderNouns();
+});
+
+document.getElementById('searchInputVerbs').addEventListener('input', (e) => {
+  searchTermVerbs = e.target.value;
+  renderVerbs();
+});
+
+document.getElementById('searchInputAdjectives').addEventListener('input', (e) => {
+  searchTermAdjectives = e.target.value;
+  renderAdjectives();
+});
+
+document.getElementById('searchInputAdverbs').addEventListener('input', (e) => {
+  searchTermAdverbs = e.target.value;
+  renderAdverbs();
+});
+
+document.getElementById('searchInputPrepositions').addEventListener('input', (e) => {
+  searchTermPrepositions = e.target.value;
+  renderPrepositions();
+});
+
 renderVocab();
 renderPhrasal();
+renderNouns();
+renderVerbs();
+renderAdjectives();
+renderAdverbs();
+renderPrepositions();
 renderSpeaking();
 renderWriting();
 renderListening();
